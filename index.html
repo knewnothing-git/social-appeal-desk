@@ -96,7 +96,15 @@ fieldset input{width:22px;min-height:22px;margin-top:2px;flex:none}
 <textarea id="dataTxt" rows="8"></textarea>
 <div class="acts"><button class="pri" type="button" id="bCopyData">Copy backup</button><button type="button" id="bImport">Restore from text</button><button type="button" id="bCloseData">Close</button></div>
 <p class="note" id="dataMsg"></p>
+<p class="note">Appeal Desk build <span id="build"></span></p>
 </div></dialog>
+
+<style>
+#upd{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;max-width:560px;margin:0 auto}
+#upd[hidden]{display:none}
+#upd button{background:var(--acc);color:#111110;border-color:var(--acc)}
+</style>
+<div id="upd" hidden role="status"><span>A new version is ready.</span><button type="button" id="bUpd">Reload</button></div>
 
 <style>
 .hero{background:var(--con);border-radius:8px;padding:20px;margin-bottom:20px}
@@ -123,7 +131,7 @@ pre.letter{white-space:pre-wrap;background:var(--con);padding:14px;border-radius
 
 <script>
 {
-const K='appealdesk.v1';
+const K='appealdesk.v1',BUILD='2';
 const P={
  ig:{n:'Instagram',meta:1,ace:1,app:'Read the disabled screen for this account before anything else. If it says "You cannot request another review of this decision", Instagram has already used its one review and this route is not offered: mark it Not offered on my account and move on. If the notice still offers Disagree with decision or Request review, use it and finish any selfie or ID check.',url:'https://help.instagram.com/',form:'The Instagram Help Centre account-disabled form is retired as of Dec 2026. Do not send it. If you are in India, use the Grievance Officer route. Outside India there is no help-centre form left for a disabled account, so go to the legal route.',go:'https://help.meta.com/requests/1371776380779082/'},
  fb:{n:'Facebook',meta:1,ace:1,app:'Read the notice on the disabled profile before anything else. If it says you cannot request another review, the one review is used and this route is not offered: mark it Not offered on my account. If it still offers Request review, use it and finish any ID check. (Facebook\'s disabled screen wording: not verified.)',url:'https://www.facebook.com/help/',form:'The Facebook disabled-account help form: not verified as working (Dec 2026), and treated as retired like Instagram\'s. Do not rely on it. In India use the Grievance Officer route; elsewhere go to the legal route.',go:'https://help.meta.com/requests/1371776380779082/'},
@@ -273,7 +281,9 @@ $('bData').onclick=()=>{$('dataTxt').value=JSON.stringify(db);$('dataMsg').textC
 $('bCloseData').onclick=()=>$('dData').close();
 $('bCopyData').onclick=async()=>{try{await navigator.clipboard.writeText($('dataTxt').value);$('dataMsg').textContent='Copied.'}catch(_){$('dataTxt').select();$('dataMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
 $('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$('dataMsg').textContent='That text is not valid JSON. Nothing was saved.';return}const err=checkAll(d);if(err){$('dataMsg').textContent=err+'. Nothing was saved.';return}try{db=d;bad=null;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+$('build').textContent=BUILD;
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
+$('bUpd').onclick=()=>location.reload();
 render();
 }
 </script>
