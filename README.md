@@ -9,6 +9,8 @@ An installable PWA that helps a user appeal a social media account suspension or
 - No backend. Data stays in the browser (localStorage).
 
 ## Run / deploy
+**Vercel:** go to vercel.com/new, import `knewnothing-git/social-appeal-desk`, Framework Preset = Other, leave Build Command and Output Directory empty, Deploy. `vercel.json` sets no-cache on `sw.js`/`index.html` so updates reach installed apps.
+
 Static files only. Serve the folder over HTTPS (e.g. GitHub Pages: Settings → Pages → Deploy from branch `main`, root). The service worker makes it installable and usable offline.
 
 Local: `python3 -m http.server` then open http://localhost:8000
