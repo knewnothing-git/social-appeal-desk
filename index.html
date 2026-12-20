@@ -4,90 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Appeal Desk</title>
-<meta name="theme-color" content="#111110">
+<meta name="theme-color" content="#F5F0E6">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<link rel="icon" href="brand/appeal-desk-mark.svg" type="image/svg+xml" sizes="any">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=DM+Sans:wght@400;500;700&family=Anton&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&family=Special+Elite&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700;800&display=swap">
+<script>
+// Theme: Bright, Dark or Rebellion, stored on its own key, never in the backup. With no stored choice it follows the system.
+(function(){var p='';try{p=localStorage.getItem('appealdesk.theme')||''}catch(e){}
+var t=(p==='bright'||p==='dark'||p==='rebellion')?p:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'bright');
+document.documentElement.dataset.theme=t;})();
+</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111110,#f1f1ee);--mute:light-dark(#5c5c58,#a9a9a3);--con:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#c4c4bf,#3a3a37);--acc:#ffe600;--ok:light-dark(#11703a,#5fd38d);--bad:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,[data-theme=bright]{color-scheme:light;
+ --ground:#F5F0E6;--paper:#F5F0E6;--surf:#FFFDF7;--ink:#1B1B1B;--mute:#5E584F;--dim:#7A736A;--rail:#A19A8E;
+ --na:#F8D7D2;--cur:#FBEFC0;--lock:#EFE9DD;--done:#CDEBD6;--den:#F8D7D2;
+ --horn:#DA1E17;--red:#DA1E17;--acc:#1B1B1B;--on-acc:#FBEFC0;--seg:#FBEFC0;--next:var(--ink);--next-bg:transparent;--cur-num:var(--ink);--cur-bd:var(--ink);
+ --bw:2.5px;--bd:var(--bw) solid var(--ink);--bd-dim:var(--bw) solid var(--ink);
+ --r:0;--rc:0;--rb:0;
+ --sh:3px 3px 0 #D6CFC2;--shb:3px 3px 0 var(--ink);--shc:7px 7px 0 var(--ink);--sh-go:3px 3px 0 #8A8378;
+ --fh:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--fb:"DM Sans",system-ui,sans-serif;--fl:"DM Sans",system-ui,sans-serif;--fn:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--fc:"DM Sans",system-ui,sans-serif;
+ --tt:none;--ls-l:.14em;--tilt:0deg;--grain:none}
+[data-theme=dark]{color-scheme:dark;
+ --ground:#0B0B0A;--paper:#0B0B0A;--surf:#161614;--ink:#EFEFE7;--mute:#A3A39A;--dim:#7C7C74;--rail:#5A5A55;
+ --na:#161614;--cur:#161614;--lock:#161614;--done:#161614;--den:#161614;
+ --horn:#FF4A3D;--red:#FF4A3D;--acc:#EFEFE7;--on-acc:#0B0B0A;--seg:#CDFF04;--next:var(--ink);--next-bg:transparent;--cur-num:#CDFF04;--cur-bd:#CDFF04;
+ --bd:var(--bw) solid #EFEFE7;--bd-dim:var(--bw) solid #686862;
+ --r:0;--rc:0;--rb:0;
+ --sh:none;--shb:none;--shc:none;--sh-go:none;
+ --fh:"Anton",Impact,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--fl:"IBM Plex Mono",ui-monospace,monospace;--fn:"Anton",Impact,sans-serif;--fc:"IBM Plex Mono",ui-monospace,monospace;
+ --ls-l:.16em}
+[data-theme=rebellion]{color-scheme:light;
+ --ground:#E9E4D6;--paper:#EFEBE1;--surf:#F4F0E6;--ink:#0A0A0A;--mute:#55524A;--dim:#77736A;--rail:#8C887E;
+ --na:#ECE7DA;--cur:#F6F2E9;--lock:#E1DBCB;--done:#F4F0E6;--den:#ECE7DA;
+ --spot:#D21C15;--horn:#DA1E17;--red:var(--spot);--acc:#0A0A0A;--on-acc:#F4F0E6;--seg:var(--spot);--next:#FFFFFF;--next-bg:var(--spot);--cur-num:var(--spot);--cur-bd:var(--ink);
+ --bd:var(--bw) solid #0A0A0A;--bd-dim:var(--bw) solid #0A0A0A;
+ --r:0;--rc:0;--rb:0;
+ --sh:3px 3px 0 #0A0A0A;--shb:3px 3px 0 #0A0A0A;--shc:6px 6px 0 var(--spot);--sh-go:4px 4px 0 var(--spot);
+ --fh:"Big Shoulders Display","Big Shoulders",Impact,sans-serif;--fb:"Special Elite","Courier New",monospace;--fl:"Special Elite","Courier New",monospace;--fn:"Big Shoulders Display","Big Shoulders",Impact,sans-serif;--fc:"Permanent Marker","Comic Sans MS",cursive;
+ --tt:uppercase;--ls-l:.12em;--tilt:-.4deg;
+ --grain:repeating-radial-gradient(circle at 30% 40%,rgba(10,10,10,.035) 0 1px,transparent 1px 3px)}
+[data-theme]{background-color:var(--ground);background-image:var(--grain);color:var(--ink);font-family:var(--fb)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.1;margin:0 0 .4em;font-weight:500}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.5 var(--fb);overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--fh);font-weight:700;line-height:1.1}
 a{color:inherit}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);border-radius:4px;cursor:pointer}
-button.pri{background:var(--ink);color:var(--bg)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+button{min-height:44px;padding:0 18px;border:var(--bd);background:var(--surf);border-radius:var(--rb);box-shadow:var(--shb);cursor:pointer;font-family:var(--fb);font-weight:600}
+[data-theme=dark] button,[data-theme=rebellion] button{font-family:var(--fl);text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:600}
+[data-theme=dark] button{background:transparent}
+button.pri{background:var(--acc);color:var(--on-acc)}
+button:active{transform:translate(2px,2px);box-shadow:none}
+:focus-visible{outline:3px solid #2F6BFF;outline-offset:3px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:var(--bd);border-radius:calc(var(--rb) / 1.5);background:var(--surf)}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.note{font-size:14px;color:var(--mute)}
+.lbl{font:600 11px/1.2 var(--fl);letter-spacing:var(--ls-l);text-transform:uppercase;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active{transform:none}}
+[data-theme=rebellion] :is(h1:not(.handle),h2,h3,.brand,.num,.stop .big,.stop .next strong,.go,.banner.won b,.hero .pri){letter-spacing:1.1px}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--ink);color:var(--bg)}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:14px}
-header b{font-weight:700;font-size:20px}
-header b i{font-style:normal;background:var(--acc);color:#111110;padding:0 6px;margin-right:6px}
-header nav{display:flex;gap:8px;flex-wrap:wrap}
-header button{border-color:var(--bg);background:transparent;color:var(--bg)}
-header button.pri{background:var(--acc);color:#111110;border-color:var(--acc)}
+header .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:16px 6px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--fh);text-transform:var(--tt);white-space:nowrap}
+[data-theme=dark] .brand{text-transform:uppercase;font-weight:400;font-size:21px}
+[data-theme=rebellion] .brand{font-size:21px;font-weight:800}
+.mark{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;color:var(--ink)}
+.admark{width:100%;height:100%;display:block;overflow:visible}
+.admark .hr{fill:var(--horn);stroke:none}.admark .hs{fill:none;stroke:var(--horn)}
+.admark .hornset{transform-box:view-box;transform-origin:16.35px 13.11px;animation:ad-kick 1.4s ease-in-out .3s 3}
+.admark .waves path{transform-box:fill-box;transform-origin:0 50%;animation:ad-wave 1.4s ease-out .3s 3 both}
+.admark .w2{animation-delay:.5s!important}
+@keyframes ad-kick{0%,60%,100%{transform:rotate(0)}18%{transform:rotate(-6deg)}36%{transform:rotate(2deg)}}
+@keyframes ad-wave{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:1;transform:scale(1)}}
+header nav{display:flex;gap:6px;flex:none}
+header nav button{padding:0 12px;font-size:15px}
+.newtop{width:44px;padding:0!important;display:grid;place-items:center;background:var(--acc);color:var(--on-acc)}
+.newtop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+[data-theme] header .newtop{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+@media(min-width:1000px){.newtop{display:none}}
+@media(max-width:339px){.brand > span:last-child{display:none}}
+@media(max-width:389px){[data-theme] header nav button:not(.newtop){padding:0 8px;letter-spacing:.03em}.brand{gap:7px}[data-theme] header nav{gap:5px}}
+@media(max-width:369px){.brand{font-size:15.5px}[data-theme=dark] .brand,[data-theme=rebellion] .brand{font-size:19px}}
+[data-theme=dark] header nav button,[data-theme=rebellion] header nav button{font-size:12px;padding:0 12px}
 </style>
-<header><div class="wrap"><b><i>✓</i>Appeal Desk</b><nav><button id="bNew" class="pri" type="button">New case</button><button id="bData" type="button">Backup</button><button id="bSync" type="button">Sync</button></nav></div></header>
+<header><div class="wrap"><span class="brand"><span class="mark"><svg class="admark" viewBox="-2.35 2.89 46.31 46.31" aria-hidden="true" focusable="false"><g class="hornset"><path class="hr" d="M12.46 15.40C13.96 13.52 15.97 11.30 18.32 9.23C21.03 6.85 24.35 4.70 25.79 4.09C27.60 6.48 29.31 10.43 30.33 13.81C27.67 13.87 24.70 14.08 22.31 14.50C19.25 15.05 16.83 15.44 14.74 16.10C13.89 16.40 13.28 16.73 12.67 17.13Z"/><path class="hs" stroke-width="0.9" d="M25.83 4.34C27.45 6.59 29.22 10.41 30.30 13.76"/></g><g class="fig" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.3" d="M10.75 16.00C11.62 15.73 12.55 15.50 13.80 15.15"/><path fill="none" stroke-width="2.18" d="M7.34 21.12C7.38 23.05 7.00 24.92 7.22 26.82C7.48 29.16 7.00 31.26 8.17 33.26C8.88 34.48 8.81 36.19 9.07 38.17"/><path fill="none" stroke-width="2.20" d="M9.22 25.45C10.04 26.24 11.33 26.56 12.15 25.93C13.18 25.15 13.48 23.21 13.95 21.45C14.40 19.72 15.15 18.29 15.08 16.55"/><path fill="none" stroke-width="2.26" d="M9.14 37.72C8.29 39.03 7.07 40.25 6.71 41.95C6.29 43.84 5.37 45.58 4.71 47.07"/><path fill="none" stroke-width="2.20" d="M9.20 37.74C10.03 39.27 11.55 40.47 12.07 42.08C12.56 43.62 13.36 45.36 14.25 46.71"/><path fill="none" stroke-width="2.2" d="M7.35 25.20C6.15 26.70 5.05 28.40 4.70 30.40C4.42 32.00 4.30 33.30 4.35 34.60"/><circle stroke="none" cx="4.38" cy="35.25" r="1.25"/><path stroke="none" d="M2.20 17.02C2.03 14.25 3.68 11.95 6.12 11.25C8.64 10.54 11.44 11.57 12.68 13.85C13.85 16.01 13.46 18.89 11.58 20.45C9.62 22.08 6.30 22.22 4.17 20.53C2.97 19.58 2.35 18.39 2.20 17.02Z"/><path stroke="none" d="M13.20 15.74C13.16 14.79 13.72 13.82 14.56 13.39C15.18 13.06 16.14 13.31 16.54 13.91C16.96 14.54 16.77 15.49 16.42 16.25C16.09 16.98 15.82 17.86 15.05 18.17C14.33 18.47 13.51 18.07 13.13 17.42C12.82 16.89 12.91 16.27 13.20 15.74Z"/></g><g class="waves" fill="none" stroke-linecap="round" transform="translate(-7.75 3.64)"><path class="w1 hs" stroke-width="1.8" d="M39.6 3.1C41.3 4.8 42.2 7 42 9.4"/><path class="w2 hs" stroke-width="1.8" d="M42.9 1.3C45.4 3.8 46.6 7.2 46.2 10.7"/></g></svg></span><span>Appeal Desk</span></span><nav><button id="bNewTop" class="newtop" type="button" aria-label="New case" title="New case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bSync" type="button">Sync</button><button id="bData" type="button">Backup</button></nav></div></header>
 
 <style>
-main{padding-block:20px 48px}
-.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.list{display:flex;flex-direction:column;gap:8px}
-.card{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--bg);text-align:left;width:100%;min-height:0;display:block}
-.card.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--acc)}
-.card small{display:block;color:var(--mute);font-size:13px}
-.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--con);margin:4px 4px 0 0}
-.chip.ok{background:var(--ok);color:var(--bg)}.chip.bad{background:var(--bad);color:var(--bg)}.chip.due{background:var(--acc);color:#111110}
-.empty{background:var(--con);padding:24px;border-radius:6px}
-.note{font-size:14px;color:var(--mute)}
+main{padding-block:4px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+@media(min-width:1000px){#view{max-width:720px}.rung .rrow{justify-content:flex-start;gap:2px 18px}.rung .rrow .why{margin-left:0}.grid{grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-areas:"side view";gap:40px}#view{grid-area:view}.cases{grid-area:side;align-self:start;position:sticky;top:16px}}
+.cases .ch{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.cases h2{font-size:22px;text-transform:var(--tt)}
+[data-theme=dark] .cases h2{text-transform:uppercase;font-weight:400}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{border:var(--bd-dim);border-radius:calc(var(--r) * .75);padding:12px 14px;background:var(--surf);text-align:left;width:100%;display:block;box-shadow:none;text-transform:none;letter-spacing:0;font:500 16px/1.4 var(--fb)}
+[data-theme=dark] .card,[data-theme=rebellion] .card{font:500 16px/1.4 var(--fb);text-transform:none;letter-spacing:0}
+.card.on{border:var(--bd);box-shadow:var(--shb)}
+.card small{display:block;color:var(--mute);font-size:14px}
+.chip{display:inline-flex;align-items:center;font:600 11px/1 var(--fc);letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border:var(--bd);border-radius:var(--rc);background:var(--surf);margin:6px 6px 0 0}
+[data-theme=rebellion] .chip{font-size:12px;letter-spacing:.02em;box-shadow:2px 2px 0 #0A0A0A;transform:rotate(-1.5deg)}
+.chip.ok{background:var(--done)}.chip.bad{background:var(--na)}.chip.due{background:var(--cur)}
+[data-theme=dark] .chip.ok,[data-theme=dark] .chip.bad,[data-theme=dark] .chip.due{background:#EFEFE7;color:#0B0B0A}
 </style>
 <main class="wrap">
 <div class="grid">
-<aside><h2 style="font-size:20px">Your cases</h2><div id="list" class="list"></div><p class="note" id="storeNote"></p></aside>
 <section id="view"></section>
+<aside class="cases"><div class="ch"><h2>Your cases</h2><button id="bNew" class="pri" type="button">New case</button></div><div id="list" class="list"></div><p class="note" id="storeNote"></p></aside>
 </div>
 </main>
 
 <style>
-dialog{border:0;border-radius:8px;padding:0;width:min(640px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog{border:var(--bd);border-radius:var(--r);padding:0;width:min(640px,calc(100vw - 24px));background:var(--ground);background-image:var(--grain);color:var(--ink);box-shadow:var(--shb)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog form,dialog .pad{padding:20px}
+dialog h2{text-transform:var(--tt)}
+[data-theme=dark] dialog h2{text-transform:uppercase;font-weight:400}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-fieldset{border:1px solid var(--line);border-radius:6px;margin:14px 0 0;padding:8px 12px 12px}
-fieldset label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin:8px 0}
-fieldset input{width:22px;min-height:22px;margin-top:2px;flex:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+fieldset{border:var(--bd-dim);border-radius:calc(var(--r) * .75);margin:14px 0 0;padding:8px 12px 12px}
+fieldset label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin:4px 0;min-height:44px}
+fieldset input{width:22px;min-height:22px;margin:0;flex:none;accent-color:var(--ink)}
 </style>
-<dialog id="dlg"><form id="fCase">
-<h2 id="dlgT" style="font-size:28px">New case</h2>
-<div class="row">
-<div><label for="cPlat">Platform</label><select id="cPlat" required></select></div>
-<div><label for="cRegion">Where the account holder lives</label><select id="cRegion"><option value="IN">India</option><option value="EU">European Union</option><option value="OT">Elsewhere</option></select></div>
-<div><label for="cHandle">Username / channel</label><input id="cHandle" required placeholder="@yourhandle"></div>
-<div><label for="cEmail">Email on the account</label><input id="cEmail" type="email" autocomplete="email"></div>
-<div><label for="cAction">What happened</label><select id="cAction"><option value="account">Account disabled / suspended</option><option value="content">A post or video was removed</option><option value="restrict">Features restricted / limited</option><option value="money">Monetisation removed</option></select></div>
-<div><label for="cDate">Date of the action</label><input id="cDate" type="date" required></div>
-</div>
-<label for="cReason">Reason the platform gave (copy their exact words)</label><input id="cReason" placeholder="e.g. Community Standards on spam">
-<label for="cFacts">Your side: what you actually did, in plain facts</label><textarea id="cFacts" rows="4" required placeholder="What you posted or did, when, and why it does not break the rule cited."></textarea>
-<label for="cEvid">Evidence you hold (screenshots, IDs, dates, links)</label><textarea id="cEvid" rows="2"></textarea>
-<fieldset><legend>Be honest: which is true?</legend>
-<label><input type="radio" name="inn" id="iInn" value="innocent" required> I did not break the rule they cited.</label>
-<label><input type="radio" name="inn" id="iHack" value="hacked"> Someone else got into my account and did it.</label>
-<label><input type="radio" name="inn" id="iViol" value="violated"> I did break a rule (Appeal Desk will help you ask for reinstatement, not contest).</label>
-</fieldset>
-<div class="acts"><button class="pri" type="submit">Save case</button><button type="button" id="bCancel">Cancel</button></div>
-</form></dialog>
+<dialog id="wiz" class="wiz" aria-labelledby="wzStep"><div class="wz">
+<div class="wzbar"><button type="button" class="wico" id="wzBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<div class="wzmeta"><span id="wzStep" class="lbl">Step 1 of 6</span><div class="rail6" id="wzRail" aria-hidden="true"></div></div>
+<button type="button" class="wico" id="wzX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="wzbody" id="wzBody"></div>
+</div></dialog>
 
 <dialog id="dData"><div class="pad">
 <h2 style="font-size:24px">Backup</h2>
@@ -107,38 +159,208 @@ fieldset input{width:22px;min-height:22px;margin-top:2px;flex:none}
 </div></dialog>
 
 <style>
-#upd{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;max-width:560px;margin:0 auto}
+dialog.wiz{width:min(560px,100vw);max-width:100vw;height:min(760px,100dvh);max-height:100dvh;padding:0;margin:auto;border:var(--bd)}
+@media(max-width:600px){dialog.wiz{width:100vw;height:100dvh;border:0;box-shadow:none}}
+.wz{display:flex;flex-direction:column;height:100%}
+.wzbar{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:12px 14px;border-bottom:var(--bd-dim);background:var(--ground);background-image:var(--grain)}
+.wico{width:44px;height:44px;padding:0;display:grid;place-items:center;box-shadow:none}
+.wico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wico:disabled{opacity:.35;cursor:default}
+.wzmeta{display:flex;flex-direction:column;align-items:center;gap:7px}
+.wzmeta .lbl{color:var(--ink)}
+.rail6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+.rail6 i{height:7px;border:2px solid var(--ink);background:transparent}
+.rail6 i.x{background:var(--ink)}
+.rail6 i.c{background:var(--seg)}
+[data-theme=dark] .rail6 i.c{border-color:#CDFF04}
+[data-theme=dark] .rail6 i:not(.x):not(.c){border-color:#686862}
+.wzbody{flex:1;overflow-y:auto;padding:18px 16px 28px}
+.wzbody h2{font-size:clamp(24px,7vw,32px);margin:0 0 14px;text-transform:var(--tt)}
+[data-theme=dark] .wzbody h2{text-transform:uppercase;font-weight:400}
+.wzbody h2:focus{outline:none}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wchip{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;text-align:left;box-shadow:none;font:600 15px/1.2 var(--fb);text-transform:none;letter-spacing:0}
+.pg{display:grid;place-items:center;flex:none;width:24px;height:24px}
+.pg svg{width:20px;height:20px;fill:currentColor;transform:scale(var(--s,1))}
+.wchip.on,.wopt.on{background:var(--ink);color:var(--ground);box-shadow:var(--shb)}
+[data-theme=dark] .wchip.on,[data-theme=dark] .wopt.on{background:#EFEFE7;color:#0B0B0A}
+.wlist{display:flex;flex-direction:column;gap:10px}
+.wopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:12px 14px;text-align:left;box-shadow:none;text-transform:none;letter-spacing:0;font:600 16px/1.25 var(--fb)}
+[data-theme] .wchip,[data-theme] .wopt{text-transform:none;letter-spacing:0;font-family:var(--fb)}
+.wl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wreg .wl{flex-direction:column;align-items:flex-start;gap:6px}
+.wsub{font-weight:400;font-size:14px}
+.wtag{font:600 11px/1 var(--fl);letter-spacing:.08em;text-transform:uppercase;border:2px solid currentColor;padding:4px 6px}
+.wsubstep{margin:-6px 0 12px}
+.kept{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kchip{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;box-shadow:none;font:500 14px/1.2 var(--fb);text-transform:none;letter-spacing:0;max-width:100%}
+.kchip span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kchip span:last-child{font-size:18px;line-height:1}
+.wcard{border:var(--bd);background:var(--surf);padding:14px}
+.wq{display:block;color:var(--ink);font:700 18px/1.25 var(--fb);margin:0 0 10px}
+.wpaste{margin-top:10px;box-shadow:none}
+.wmore{margin-top:12px}
+.wmore summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.wnav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px -16px -28px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));position:sticky;bottom:-28px;z-index:1;background:var(--ground);background-image:var(--grain);border-top:var(--bd-dim)}
+.wnav button{min-height:52px;box-shadow:none}
+.wrows{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.wrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:56px;padding:10px 12px;text-align:left;box-shadow:none;text-transform:none;letter-spacing:0;font:500 15px/1.35 var(--fb)}
+[data-theme] .wrow,[data-theme] .kchip{text-transform:none;letter-spacing:0;font-family:var(--fb)}
+.wrow .wv{overflow-wrap:anywhere}
+.wrow.miss{border-style:dashed}
+.wmiss{margin:0 0 4px}
+.wsave{width:100%;min-height:52px}
+.wsave:disabled{opacity:.45;cursor:not-allowed}
+</style>
+
+<style>
+#upd{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--ground);padding:10px 14px;border-radius:var(--rb);max-width:560px;margin:0 auto}
 #upd[hidden]{display:none}
-#upd button{background:var(--acc);color:#111110;border-color:var(--acc)}
+#upd button{background:var(--ground);color:var(--ink);border-color:var(--ground)}
 </style>
 <div id="upd" hidden role="status"><span>A new version is ready.</span><button type="button" id="bUpd">Reload</button></div>
 
 <style>
-.hero{background:var(--con);border-radius:8px;padding:20px;margin-bottom:20px}
-.hero h1{font-size:clamp(30px,5vw,46px)}
-.banner{border-left:6px solid var(--acc);background:var(--con);padding:12px 14px;border-radius:4px;margin:12px 0}
-.banner.won{border-color:var(--ok)}
-ol.ladder{list-style:none;margin:0;padding:0;counter-reset:s}
-ol.ladder>li{position:relative;padding:0 0 22px 44px;counter-increment:s}
-ol.ladder>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--bg)}
-ol.ladder>li::after{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:2px;background:var(--line)}
-ol.ladder>li:last-child::after{display:none}
-ol.ladder>li.cur::before{background:var(--acc);border-color:var(--acc);color:#111110}
-ol.ladder>li.won::before{background:var(--ok);border-color:var(--ok);color:var(--bg);content:"✓"}
-ol.ladder>li.den::before{border-color:var(--bad);color:var(--bad)}
-ol.ladder>li.na::before{border-color:var(--line);color:var(--mute);content:"×"}
-ol.ladder>li.lock{opacity:.5}
-.step h3{font-size:19px;margin-bottom:4px}
-.step p{margin:4px 0}
-.sacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.sacts button{min-height:40px;font-size:15px}
-pre.letter{white-space:pre-wrap;background:var(--con);padding:14px;border-radius:6px;font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;margin:8px 0}
-.log{font-size:14px;color:var(--mute);padding-left:18px}
+/* Case header */
+.top{position:relative;padding:4px 0 18px}
+[data-theme=rebellion] .top{background:var(--paper);margin-inline:-16px;padding-inline:16px;padding-bottom:28px}
+.torn{display:none}
+[data-theme=rebellion] .torn{display:block;position:absolute;left:0;right:0;bottom:-1px;width:100%;height:14px;fill:var(--ground)}
+.handle{font-size:clamp(28px,7.8vw,48px);line-height:1.1;overflow-wrap:anywhere;letter-spacing:-.01em;margin-bottom:14px}
+[data-theme=dark] .handle{font-weight:400;letter-spacing:0;font-size:clamp(32px,8.8vw,54px)}
+[data-theme=rebellion] .handle{font:400 clamp(28px,7.6vw,46px)/1.1 var(--fb)}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px;margin:0}
+.facts div.wide{grid-column:1/-1}
+.facts dt{margin-bottom:5px}
+.facts dd{margin:0;font:500 15px/1.35 var(--fb);overflow-wrap:anywhere}
+[data-theme=rebellion] .facts dd{font-weight:400}
+.facts dd span{color:var(--mute);font-weight:400;font-size:.88em;white-space:nowrap}
+@media(min-width:768px){.facts{grid-template-columns:repeat(3,minmax(0,1fr))}.facts div.wide{grid-column:auto}}
+.cacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cacts button{box-shadow:none;font-size:14px}
+/* Banners */
+.banner{border:var(--bd);border-radius:var(--r);background:var(--surf);padding:14px 16px;margin:6px 0 18px}
+.banner.won{position:relative;padding:20px 18px 20px 92px;box-shadow:var(--shb)}
+.banner.won b{font:800 22px/1.1 var(--fh);text-transform:uppercase;display:block;margin-bottom:4px}
+.stamp{position:absolute;left:12px;top:50%;width:68px;height:68px;margin-top:-34px;display:grid;place-items:center;border:3px solid var(--red);color:var(--red);font:400 24px/1 "Permanent Marker",cursive;transform:rotate(-12deg);border-radius:50%}
+/* Summary strip */
+.sum{position:relative;border:var(--bd);border-radius:var(--r);background:var(--surf);padding:14px 14px 15px;box-shadow:var(--shb);margin:2px 0 20px}
+[data-theme=rebellion] .sum::before{content:"";position:absolute;left:28px;top:-12px;width:84px;height:26px;background:rgba(255,255,255,.62);border:1px solid rgba(10,10,10,.12);transform:rotate(-3deg)}
+.stop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px}
+.stop p{margin:0;display:flex;align-items:baseline;gap:5px}
+.stop .big{font:700 28px/.9 var(--fn)}
+[data-theme=dark] .stop .big{font-weight:400;font-size:32px}
+[data-theme=rebellion] .stop .big{font-weight:800;font-size:32px}
+.stop .next{margin-left:auto;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.stop .next strong{font:700 15px/1.15 var(--fh);color:var(--next);background:var(--next-bg)}
+[data-theme=dark] .stop .next strong{font-weight:400;font-size:19px}
+[data-theme=rebellion] .stop .next strong{font-weight:800;font-size:19px;padding:2px 7px;text-transform:uppercase}
+.bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-top:16px}
+.bar i{height:8px;border-width:2px;border:var(--bd);border-radius:var(--rc);background:transparent}
+.bar i.x{background:var(--ink)}
+.bar i.c{background:var(--seg)}
+[data-theme=bright] .bar{align-items:center}
+[data-theme=bright] .bar i.c{height:16px;box-shadow:2px 2px 0 var(--ink)}
+[data-theme=dark] .bar i.c{border-color:#CDFF04}
+[data-theme=dark] .bar i.o{border:var(--bd-dim)}
+[data-theme=rebellion] .bar i.c{border-color:var(--spot)}
+[data-theme=rebellion] .bar i.o{background:repeating-linear-gradient(-45deg,#0A0A0A 0 1.5px,transparent 1.5px 6px)}
+/* Ladder */
+ol.ladder{list-style:none;margin:0;padding:0;position:relative}
+ol.ladder::before{content:"";position:absolute;left:14px;top:18px;bottom:60px;width:2px;background:var(--rail)}
+.rung{display:grid;grid-template-columns:30px minmax(0,1fr);gap:11px;margin-bottom:13px;position:relative}
+.mk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink);background:var(--surf);position:relative;z-index:1;margin-top:-1px}
+.mk svg{width:17px;height:17px}
+[data-theme=dark] .mk{border-color:#EFEFE7}
+.na .mk,.den .mk{background:var(--na)}
+.cur .mk{background:var(--ink);color:var(--ground);font:700 14px/1 var(--fb)}
+[data-theme=dark] .cur .mk{background:#CDFF04;color:#0B0B0A;border-color:#CDFF04}
+[data-theme=rebellion] .cur .mk{background:var(--spot);color:#fff;box-shadow:2px 2px 0 #0A0A0A;border-color:#0A0A0A}
+.done .mk{background:var(--ink);color:var(--ground)}
+.lock .mk{border-style:dashed;background:var(--ground);color:var(--ink)}
+.skip .mk,[data-theme=dark] .skip .mk{border-style:solid;background:var(--ground)}
+[data-theme=dark] .lock .mk{border:2px solid #686862;color:var(--mute)}
+.rc{border:var(--bd);border-radius:var(--r);background:var(--surf);box-shadow:var(--sh);padding:15px 14px 13px;transform:rotate(var(--tilt))}
+.rung:nth-child(even) .rc{transform:rotate(calc(var(--tilt) * -1))}
+.na .rc,.den .rc{background:var(--na)}
+.lock .rc{background:var(--lock)}
+.done .rc{background:var(--done)}
+.cur .rc{background:var(--cur);box-shadow:var(--shc);border-color:var(--cur-bd)}
+[data-theme=dark] .cur .rc{border:3px solid #CDFF04}
+[data-theme=dark] .lock .rc{border:var(--bd-dim)}
+.rh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.num{font:700 28px/.95 var(--fn);color:var(--dim);letter-spacing:-.02em;min-width:1.45em}
+[data-theme=dark] .num{font-weight:400;font-size:32px;min-width:1.1em}
+[data-theme=rebellion] .num{font-weight:800;font-size:32px;min-width:1.1em}
+.cur .num{color:var(--cur-num)}
+.done .num{color:var(--ink)}
+.tl{display:flex;gap:10px;align-items:flex-start}
+.tl svg{width:24px;height:24px;flex:none;margin-top:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tl h3{font-size:17px;line-height:1.15}
+[data-theme=dark] .tl h3{font:500 17px/1.2 "IBM Plex Sans",system-ui,sans-serif}
+[data-theme=rebellion] .tl h3{font-weight:800;text-transform:uppercase;font-size:20px;letter-spacing:.01em}
+.sm{margin:6px 0 0;font-size:14px;color:var(--ink)}
+[data-theme=dark] .sm{color:var(--mute)}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;margin-top:6px}
+.rrow .chip{margin:0}
+.cur .chip{background:var(--ink);color:var(--cur);border-color:var(--ink)}
+[data-theme=dark] .cur .chip{background:#CDFF04;color:#0B0B0A;border-color:#CDFF04}
+[data-theme=rebellion] .cur .chip{background:var(--spot);color:#fff;border-color:#0A0A0A}
+[data-theme=dark] .na .chip,[data-theme=dark] .den .chip,[data-theme=dark] .done .chip{background:#EFEFE7;color:#0B0B0A}
+.lock .chip{border-style:dashed;color:var(--mute);background:transparent}
+[data-theme=dark] .lock .chip{border:var(--bd-dim)}
+[data-theme=rebellion] .lock .chip{border-style:solid;color:var(--ink)}
+.why{border:0;background:transparent;box-shadow:none;padding:0 2px;font:600 12px/1 var(--fl);letter-spacing:.04em;margin-left:auto}
+[data-theme=dark] .why,[data-theme=rebellion] .why{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.why::after{content:" ▾";font-size:.8em}
+.why[aria-expanded=true]::after{content:" ▴"}
+.why:active{transform:none}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:8px;background:var(--acc);color:var(--on-acc);border:var(--bd);border-color:var(--acc);box-shadow:var(--sh-go);font:700 14px/1 var(--fb);letter-spacing:.02em}
+[data-theme=dark] .go{background:#CDFF04;color:#0B0B0A;border-color:#CDFF04;font:600 12px/1 var(--fl);letter-spacing:.18em;text-transform:uppercase}
+[data-theme=rebellion] .go{background:#0A0A0A;color:#F4F0E6;font:800 19px/1 var(--fh);letter-spacing:.04em;text-transform:uppercase}
+.more{margin-top:12px;padding-top:12px;border-top:var(--bd-dim);font-size:14px}
+[data-theme=dark] .more{border-top:1.5px solid #686862}
+.more[hidden]{display:none}
+.more p{margin:0 0 10px}
+.more .note{overflow-wrap:anywhere}
+.more a{font-weight:600;overflow-wrap:anywhere;display:inline-flex;align-items:center;min-height:44px}
+.more .chip{background:var(--surf);color:var(--ink);border:var(--bd)}
+[data-theme=dark] .more .chip{background:#EFEFE7;color:#0B0B0A}
+.sacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.sacts button{box-shadow:none;font-size:15px}
+pre.letter{white-space:pre-wrap;background:var(--surf);border:var(--bd-dim);border-radius:calc(var(--r) * .6);padding:14px;font:15px/1.5 var(--fb);margin:12px 0 10px;color:var(--ink)}
+[data-theme=dark] pre.letter{background:#0B0B0A}
+.hist{margin-top:8px}
+.hist h3{font-size:17px;margin-bottom:6px;text-transform:var(--tt)}
+[data-theme=dark] .hist h3{text-transform:uppercase;font-weight:400}
+.log{font-size:14px;color:var(--mute);padding-left:18px;margin:0}
+.foot{margin:22px 0 0;padding-top:0;font:12px/1.4 var(--fl);color:var(--mute)}
+.foot p{margin:0}
+.tbtns{display:flex;gap:8px;margin-top:12px}
+.tbtn{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;box-shadow:none;border:var(--bd-dim);background:var(--surf);color:var(--ink)}
+.tbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tbtn[aria-pressed=true]{background:var(--ink);color:var(--ground);border:var(--bd);box-shadow:var(--shb)}
+.tbtn[aria-pressed=true] svg{fill:currentColor}
+[data-theme=dark] .tbtn{background:#161614}[data-theme=dark] .tbtn[aria-pressed=true]{background:#EFEFE7;color:#0B0B0A}
+[data-theme=dark] .foot{letter-spacing:.12em}
+[data-theme=rebellion] .foot{border-top:var(--bd);padding-top:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink)}
+/* Hero / empty state */
+.hero{border:var(--bd);border-radius:var(--r);background:var(--surf);padding:clamp(20px,5vw,32px);box-shadow:var(--sh);margin:8px 0 20px;position:relative}
+.hero h1{font-size:clamp(28px,7.8vw,48px);text-transform:var(--tt);margin-bottom:14px}
+.hero .mk-stamp{position:absolute;left:auto;right:16px;top:auto;bottom:14px;margin:0;width:64px;height:64px;border:0;border-radius:0;color:var(--ink);transform:rotate(-6deg)}
+.hero .mk-stamp .admark{width:56px;height:56px}
+.hero .pri{margin-right:80px}
+[data-theme=rebellion] .hero{box-shadow:8px 8px 0 #0A0A0A;transform:rotate(-.4deg)}
+[data-theme=rebellion] .hero h1{font-weight:800}
+[data-theme=rebellion] .hero .pri{background:#0A0A0A;color:#F4F0E6;box-shadow:4px 4px 0 var(--spot);font:800 19px/1 var(--fh);letter-spacing:.04em;padding:0 20px;min-height:48px}
+.hero p{max-width:60ch;font-size:15px}
+.empty{border:var(--bd-dim);border-radius:var(--r);padding:18px 20px;background:var(--lock)}
+[data-theme=rebellion] .empty{background:var(--paper)}
 </style>
-
 <script>
 {
-const K='appealdesk.v1',BUILD='3';
+const K='appealdesk.v1',BUILD='7';
+const MARK=`<svg class="admark" viewBox="-2.35 2.89 46.31 46.31" aria-hidden="true" focusable="false"><g class="hornset"><path class="hr" d="M12.46 15.40C13.96 13.52 15.97 11.30 18.32 9.23C21.03 6.85 24.35 4.70 25.79 4.09C27.60 6.48 29.31 10.43 30.33 13.81C27.67 13.87 24.70 14.08 22.31 14.50C19.25 15.05 16.83 15.44 14.74 16.10C13.89 16.40 13.28 16.73 12.67 17.13Z"/><path class="hs" stroke-width="0.9" d="M25.83 4.34C27.45 6.59 29.22 10.41 30.30 13.76"/></g><g class="fig" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.3" d="M10.75 16.00C11.62 15.73 12.55 15.50 13.80 15.15"/><path fill="none" stroke-width="2.18" d="M7.34 21.12C7.38 23.05 7.00 24.92 7.22 26.82C7.48 29.16 7.00 31.26 8.17 33.26C8.88 34.48 8.81 36.19 9.07 38.17"/><path fill="none" stroke-width="2.20" d="M9.22 25.45C10.04 26.24 11.33 26.56 12.15 25.93C13.18 25.15 13.48 23.21 13.95 21.45C14.40 19.72 15.15 18.29 15.08 16.55"/><path fill="none" stroke-width="2.26" d="M9.14 37.72C8.29 39.03 7.07 40.25 6.71 41.95C6.29 43.84 5.37 45.58 4.71 47.07"/><path fill="none" stroke-width="2.20" d="M9.20 37.74C10.03 39.27 11.55 40.47 12.07 42.08C12.56 43.62 13.36 45.36 14.25 46.71"/><path fill="none" stroke-width="2.2" d="M7.35 25.20C6.15 26.70 5.05 28.40 4.70 30.40C4.42 32.00 4.30 33.30 4.35 34.60"/><circle stroke="none" cx="4.38" cy="35.25" r="1.25"/><path stroke="none" d="M2.20 17.02C2.03 14.25 3.68 11.95 6.12 11.25C8.64 10.54 11.44 11.57 12.68 13.85C13.85 16.01 13.46 18.89 11.58 20.45C9.62 22.08 6.30 22.22 4.17 20.53C2.97 19.58 2.35 18.39 2.20 17.02Z"/><path stroke="none" d="M13.20 15.74C13.16 14.79 13.72 13.82 14.56 13.39C15.18 13.06 16.14 13.31 16.54 13.91C16.96 14.54 16.77 15.49 16.42 16.25C16.09 16.98 15.82 17.86 15.05 18.17C14.33 18.47 13.51 18.07 13.13 17.42C12.82 16.89 12.91 16.27 13.20 15.74Z"/></g><g class="waves" fill="none" stroke-linecap="round" transform="translate(-7.75 3.64)"><path class="w1 hs" stroke-width="1.8" d="M39.6 3.1C41.3 4.8 42.2 7 42 9.4"/><path class="w2 hs" stroke-width="1.8" d="M42.9 1.3C45.4 3.8 46.6 7.2 46.2 10.7"/></g></svg>`;
 // Supabase project for optional sync. The publishable key is meant to be public: row-level security in the database is what protects the data.
 // Legacy anon key, if the publishable key format is ever rejected: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1Zm5raWVyeGNjbGZkbXVhenpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDg1MzAsImV4cCI6MjExMzMyNDUzMH0.EcY8K-ucPd066dte2nMjc_G3ZXHTGH3MM5F8bJBS2Qs
 const SUPA_URL='https://tufnkierxcclfdmuazzd.supabase.co',SUPA_KEY='sb_publishable_s7kzcc-0vg3awwGuxOV4Lg_jdYlBbhh',CASES='cases',SJS='2.120.1';
@@ -151,6 +373,7 @@ const P={
  tt:{n:'TikTok',ace:1,app:'Log in to the banned account, open the ban notice and tap Appeal if it shows. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says. If your notice shows no Appeal, mark this Not offered on my account.',url:'https://support.tiktok.com/en/safety-hc/account-and-user-safety/account-bans-and-restrictions',form:'Settings and privacy → Report a problem, one request with new evidence. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says.'},
  li:{n:'LinkedIn',app:'Log in, follow the restriction notice and complete ID verification if asked. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says.',url:'https://www.linkedin.com/help/linkedin',form:'A second request through LinkedIn Help with a screenshot and exact dates. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says. If Help offers no contact for your restricted account, mark this Not offered on my account.',go:'tmampilly@linkedin.com'},
  rd:{n:'Reddit',app:'Reddit\'s ban help page (checked 20 Dec 2026): open the ban notification in your Reddit inbox and follow its appeal instructions, explaining why the ban was a mistake. You have six months from the ban.',url:'https://support.reddithelp.com/hc/en-us/articles/360045734511-My-account-was-banned-for-violating-Reddit-s-rules',form:'Reddit\'s help page describes no second route after the appeal (checked 20 Dec 2026). Mark this Not offered on my account unless your notice offers one.'},
+ gm:{n:'Google Maps',ace:1,app:'Google\'s Maps help (checked 20 Dec 2026): for a removed review, photo or edit, open your Google Maps profile page, find the content and appeal it there; you have up to one year after removal, and each removal can be appealed once. Editing or deleting the content cancels the appeal. For a suspended Business Profile, use the Business Profile appeals tool instead.',url:'https://support.google.com/maps/answer/16673099',form:'Business Profiles only: if the appeals tool denies reinstatement, Google allows one additional review request with new evidence (checked 20 Dec 2026). Reviews and photos have no second route after the one appeal: mark this Not offered on my account.',url2:'https://support.google.com/business/contact/local_appeals'},
  ot:{n:'Other platform',app:'Use the appeal option on the notice or in the app\'s account-status page. Appeal Desk has not checked this platform; if no appeal option is shown, mark this Not offered on my account.',url:'',form:'Use the platform\'s help-centre contact form for a second, evidence-backed request, if it has one. If not, mark this Not offered on my account.'}
 };
 // days to wait before a follow-up is due
@@ -294,6 +517,7 @@ function paintSync(){
  const m=getMeta(),u=sess&&sess.user,prov=u&&u.app_metadata&&u.app_metadata.provider,pn={google:'Google',github:'GitHub'}[prov]||prov||'';
  const line=sess?(syncSt.k==='busy'?'Syncing…':syncSt.k==='err'?`Not synced: ${syncSt.why}. Your cases are safe in this browser.`:syncSt.k==='ok'||m.lastSync?`Synced. Last synced ${ago(m.lastSync)}.`:'Syncing…'):(syncSt.why||'Signed out: cases stay in this browser.');
  $('syncLine').textContent=line;
+ {const f=$('foot'),c=db.cases.find(x=>x.id===sel);if(f&&c)f.textContent=footText(c)}
  $('bSync').textContent=sess&&syncSt.k==='err'?'Sync: not synced':'Sync';
  if(sess){
   box.innerHTML=`<p>Signed in as <b>${esc(u.email||'(no email)')}</b>${pn?' with '+esc(pn):''}.</p><div class="acts"><button type="button" class="pri" id="bSyncNow">Sync now</button><button type="button" id="bOut">Sign out</button><button type="button" id="bDelRemote">Delete my data</button></div>`;
@@ -366,28 +590,104 @@ function state(c){
  if(L.some(k=>st[k]?.s==='won'))return{won:1,L};
  const cur=L.find(k=>st[k]?.s!=='denied'&&st[k]?.s!=='na');return cur?{cur,L}:{done:1,cur:L[L.length-1],L};
 }
+// ---- Presentation: rung cards (titles, one-line summaries, icons). The full explanations stay in stepInfo(). ----
+const IC={
+ app:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/><path d="M14 6h4v4h-4"/>',
+ form:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/>',
+ go:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.4 1.6-2.1 3-2.1s2.5.7 3 2.1M15 10h3M15 14h3"/>',
+ gac:'<path d="m14.5 3.5 6 6-3 3-6-6z"/><path d="m11.5 9.5-7 7 3 3 7-7"/><path d="M3 22h9"/>',
+ ob:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.4c2.9.2 5 2.3 5.5 5.6"/>',
+ ace:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+ law:'<path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7l-3 6a3 3 0 0 0 6 0zM18 7l-3 6a3 3 0 0 0 6 0z"/>'
+};
+const MK={
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
+ tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M7 12h10"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="11" width="13" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>'
+};
+const TT={app:'Appeal in the app',form:'Second help-centre request',go:'Grievance Officer complaint',gac:'Grievance Appellate Committee',ob:'Meta Oversight Board',ace:'Appeals Centre Europe',law:'Lawyer\'s notice or court'};
+const NX={app:'In-app appeal',form:'Help-centre request',go:'Grievance Officer',gac:'Appellate Committee',ob:'Oversight Board',ace:'Appeals Centre Europe',law:'Lawyer'};
+function summary(c,k){
+ const pl=c.plat,meta=pl==='ig'||pl==='fb'||pl==='th',p=P[pl]||{};
+ if(k==='app')return c.inn==='violated'?'One honest reinstatement request.':meta&&c.action==='account'?'One review, often already used.':pl==='yt'?'Studio appeal, two per year.':pl==='rd'?'Follow your ban notice, 6 months.':'Use the appeal on the notice.';
+ if(k==='form')return meta?'Form retired Dec 2026.':pl==='x'?'Same form, new facts only.':pl==='yt'?'Fallback form if Studio fails.':pl==='rd'?'No second route described.':'One request with new evidence.';
+ if(k==='go')return p.go&&p.go.includes('help.meta.com')?'Meta\'s India form, signed in.':p.go&&/@/.test(p.go)?'Email the India officer.':p.go?'Use X\'s India contact page.':'Find the officer\'s India contact.';
+ if(k==='gac')return'File within 30 days.';
+ if(k==='ob')return'Removed content, active accounts only.';
+ if(k==='ace')return'Free for people living in the EU.';
+ return'Legal notice, or court.';
+}
+const openK=new Set();
+const pad2=n=>String(n).padStart(2,'0');
+function footText(c){const n=ladder(c).length;return n+(n===1?' route':' routes')+' for this case · '+(sess?'synced to your account':'saved in this browser')}
+function rungState(s,st,k,i){const x=st[k]||{};
+ if(x.s==='won')return'done';if(x.s==='na')return'na';if(x.s==='denied')return'den';
+ if(!s.won&&!s.done&&k===s.cur)return'cur';
+ if(s.won&&i>s.L.findIndex(q=>st[q]?.s==='won'))return'skip';
+ return'lock';
+}
+// Theme control lives in the Sync dialog; the choice is stored on its own key, never in the backup.
+const KT='appealdesk.theme',mqDark=matchMedia('(prefers-color-scheme: dark)');
+function themePref(){try{const p=localStorage.getItem(KT);return['bright','dark','rebellion'].includes(p)?p:''}catch(_){return''}}
+const TI={bright:['Bright theme','<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>'],
+ dark:['Dark theme','<path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/>'],
+ rebellion:['Rebellion theme','<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z"/>']};
+function curTheme(){return document.documentElement.dataset.theme}
+function themeCtl(){const t=curTheme();return `<div class="tbtns" role="group" aria-label="Theme">${Object.entries(TI).map(([v,[n,d]])=>`<button type="button" class="tbtn" data-theme-set="${v}" aria-label="${n}" title="${n}" aria-pressed="${t===v}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`).join('')}</div>`}
+function bindTheme(){document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{try{localStorage.setItem(KT,b.dataset.themeSet)}catch(_){}applyTheme()})}
+function applyTheme(){const p=themePref(),t=p||(mqDark.matches?'dark':'bright');
+ document.documentElement.dataset.theme=t;
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content={bright:'#F5F0E6',dark:'#0B0B0A',rebellion:'#E9E4D6'}[t];
+ document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===t))}
 function renderList(){
  $('storeNote').textContent=saved?'Kept in this browser, and synced to your account when you are signed in. Use Backup to keep a copy.':'This browser is not saving. Use Backup before you close the page.';
  if(!db.cases.length){$('list').innerHTML='<p class="note">No cases yet.</p>';return}
  $('list').innerHTML=db.cases.map(c=>{const s=state(c),st=c.steps?.[s.cur];
   const due=!s.won&&!s.done&&st?.s==='submitted'&&S[s.cur].w&&days(st.d)>=S[s.cur].w;
-  return `<button type="button" class="card${c.id===sel?' on':''}" data-id="${esc(c.id)}"><b>${esc((P[c.plat]||{n:'Unknown platform'}).n)} · ${esc(c.handle)}</b><small>Since ${esc(fmt(c.date))}</small>${s.won?'<span class="chip ok">Resolved in your favour</span>':s.done?'<span class="chip bad">All routes used</span>':`<span class="chip">${esc(S[s.cur].t)}</span>`}${due?'<span class="chip due">Follow up due</span>':''}</button>`}).join('');
+  return `<button type="button" class="card${c.id===sel?' on':''}" data-id="${esc(c.id)}"><b>${esc(c.handle)}</b><small>${esc((P[c.plat]||{n:'Unknown platform'}).n)} · since ${esc(fmt(c.date))}</small>${s.won?'<span class="chip ok">Resolved in your favour</span>':s.done?'<span class="chip bad">All routes used</span>':`<span class="chip">Next: ${esc(NX[s.cur]||S[s.cur].t)}</span>`}${due?'<span class="chip due">Follow up due</span>':''}</button>`}).join('');
 }
 function renderView(){
  const c=db.cases.find(x=>x.id===sel);
- if(!c){$('view').innerHTML=`<div class="hero"><h1>Fight a wrong ban, step by step</h1><p>Log a suspension or takedown. Appeal Desk lays out every official route for your platform and country, writes the letter for each step, and tells you when to follow up and when to move to the next level. It keeps going until a decision goes your way, as long as you did not break the rule.</p><button class="pri" type="button" id="bNew2">Start a case</button></div><div class="empty"><b>Routes it covers:</b> in-app appeals, help-centre forms, India's Grievance Officer and Grievance Appellate Committee, Meta's Oversight Board, Appeals Centre Europe, and when to see a lawyer.</div>`;$('bNew2').onclick=()=>openCase();return}
- const s=state(c),st=c.steps||{};
- const ban=s.won?'<div class="banner won"><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here is denied or not offered. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
- $('view').innerHTML=`<div class="hero"><h1>${esc((P[c.plat]||{n:'Unknown platform'}).n)} · ${esc(c.handle)}</h1><p>${esc(act(c)[0].toUpperCase()+act(c).slice(1))} on ${esc(fmt(c.date))} (${days(c.date)} days ago). ${c.reason?'Reason given: “'+esc(c.reason)+'”.':''}</p><div class="acts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div></div>${ban}
- <ol class="ladder">${s.L.map(k=>{const i=stepInfo(c,k),x=st[k]||{},isCur=!s.won&&!s.done&&k===s.cur,lock=!s.won&&!s.done&&!isCur&&x.s!=='denied'&&x.s!=='na';
+ if(!c){
+  const intro=`<h1>Fight a wrong ban, step by step</h1><p>Log a suspension or takedown. Appeal Desk lays out every official route for your platform and country, writes the letter for each step, and tells you when to follow up and when to move to the next level. It keeps going until a decision goes your way, as long as you did not break the rule.</p><button class="pri" type="button" id="bNew2">Start a case</button>`;
+  const routes=`<b>Routes it covers:</b> in-app appeals, help-centre forms, India's Grievance Officer and Grievance Appellate Committee, Meta's Oversight Board, Appeals Centre Europe, and when to see a lawyer.`;
+  $('view').innerHTML=db.cases.length?`<div class="hero">${intro}</div><div class="empty">${routes}</div>`:`<div class="hero"><span class="stamp mk-stamp" aria-hidden="true">${MARK}</span>${intro}</div><div class="empty">${routes}</div>`;
+  $('view').insertAdjacentHTML('beforeend',`<footer class="foot">${themeCtl()}</footer>`);bindTheme();
+  $('bNew2').onclick=()=>openCase();return}
+ const s=state(c),st=c.steps||{},pn=(P[c.plat]||{n:'Unknown platform'}).n;
+ const ban=s.won?'<div class="banner won"><span class="stamp" aria-hidden="true">WON</span><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here is denied or not offered. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
+ const rs=s.L.map((k,i)=>rungState(s,st,k,i)),closed=rs.filter(r=>r==='na'||r==='den'||r==='done').length;
+ const nextName=s.won?'Resolved':s.done?'No route left':NX[s.cur];
+ const dl={account:'Disabled',content:'Removed',restrict:'Restricted',money:'Demonetised'}[c.action]||'Action',d=days(c.date);
+ const chipT={na:'Not offered',den:'Denied',done:'Done',cur:'Current',lock:'Locked',skip:'Not needed'};
+ $('view').innerHTML=`<section class="top"><h1 class="handle">${esc(c.handle)}</h1>
+ <dl class="facts"><div><dt class="lbl">Platform</dt><dd>${esc(pn)}</dd></div><div><dt class="lbl">${dl}</dt><dd>${esc(fmt(c.date))} <span>${d} ${d===1?'day':'days'}</span></dd></div><div class="wide"><dt class="lbl">Reason given</dt><dd>${c.reason?'“'+esc(c.reason)+'”':'<span>None given</span>'}</dd></div></dl>
+ <svg class="torn" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20V9l14 6 11-9 17 7 12-8 15 9 9-5 16 6 13-10 14 8 18-4 10 7 16-9 12 6 15-5 11 8 17-7 9 5 16-8 14 9 12-6 18 7 10-9 15 8 13-5 17 6 11-7 14 9 12-8V20z"/></svg></section>
+ ${ban}
+ <section class="sum" aria-label="Progress"><div class="stop"><p><b class="big">${closed}</b><span class="lbl" style="color:var(--ink)">closed</span></p><p><b class="big">${s.won?0:s.L.length-closed}</b><span class="lbl" style="color:var(--ink)">left</span></p><p class="next"><span class="lbl">Next</span><strong>${esc(nextName)}</strong></p></div>
+ <div class="bar" aria-hidden="true">${rs.map(r=>`<i class="${r==='cur'?'c':r==='na'||r==='den'||r==='done'?'x':'o'}"></i>`).join('')}</div></section>
+ <ol class="ladder">${s.L.map((k,n)=>{const i=stepInfo(c,k),x=st[k]||{},r=rs[n],isCur=r==='cur',key=c.id+':'+k,open=openK.has(key);
   const due=x.s==='submitted'&&S[k].w&&days(x.d)>=S[k].w;
   const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='na'?'<span class="chip">Not offered</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
   const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">I sent it today</button><button type="button" data-a="na" data-k="${k}">Not offered on my account</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
-  return `<li class="step${x.s==='won'?' won':x.s==='denied'?' den':x.s==='na'?' na':isCur?' cur':lock?' lock':''}"><h3>${esc(S[k].t)}</h3>${status}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></li>`}).join('')}</ol>
- ${(c.log||[]).length?`<h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone',na:'not offered'}[l.s])}</li>`).join('')}</ul>`:''}`;
+  const mk=r==='cur'?String(n+1):r==='done'?MK.tick:r==='na'||r==='den'?MK.x:r==='skip'?MK.dash:MK.lock;
+  const go=isCur?`<button type="button" class="go" data-go="${k}">${x.s==='submitted'?'Record their answer':'Start this step'} <span aria-hidden="true">→</span></button>`:'';
+  return `<li class="rung ${r==='skip'?'lock skip':r}"><span class="mk" aria-hidden="true">${mk}</span><article class="rc" aria-label="Step ${n+1}: ${esc(TT[k])}">
+  <div class="rh"><span class="num" aria-hidden="true">${pad2(n+1)}</span><div><div class="tl"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><h3>${esc(TT[k])}</h3></div><p class="sm">${esc(summary(c,k))}</p>
+  <div class="rrow"><span class="chip">${chipT[r]}</span><button type="button" class="why" aria-expanded="${open}" aria-controls="M-${k}" data-why="${k}">Why and how</button></div>${go}</div></div>
+  <div class="more" id="M-${k}"${open?'':' hidden'}><h4 class="lbl" style="margin:0 0 8px">${esc(S[k].t)}</h4>${status?`<p>${status}</p>`:''}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></div></article></li>`}).join('')}</ol>
+ ${(c.log||[]).length?`<section class="hist"><h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone',na:'not offered'}[l.s])}</li>`).join('')}</ul></section>`:''}
+ <div class="cacts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div>
+ <footer class="foot"><p id="foot">${esc(footText(c))}</p>${themeCtl()}</footer>`;
+ bindTheme();
  $('bEdit').onclick=()=>openCase(c);
  $('bDel').onclick=e=>{if(e.target.dataset.sure){const m=getMeta();m.del=m.del||{};m.del[c.id]=new Date().toISOString();setMeta(m);db.cases=db.cases.filter(x=>x.id!==c.id);sel=null;save();render()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}};
  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>stepAct(c,b.dataset.k,b.dataset.a));
+ $('view').querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{const k=b.dataset.why,key=c.id+':'+k,m=$('M-'+k),o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o);if(o)openK.add(key);else openK.delete(key)});
+ $('view').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go,m=$('M-'+k);openK.add(c.id+':'+k);m.hidden=false;$('view').querySelector(`[data-why="${k}"]`).setAttribute('aria-expanded',true);
+  if(k!=='law'&&!(c.steps&&c.steps[k]&&c.steps[k].s==='submitted'))stepAct(c,k,'letter');
+  m.scrollIntoView({block:'nearest'});const f=m.querySelector('button');if(f)f.focus({preventScroll:true})});
 }
 function stepAct(c,k,a){
  if(a==='letter'){const box=$('L-'+k),t=letter(c,k);box.innerHTML=`<pre class="letter">${esc(t)}</pre><button type="button" id="cp-${k}">Copy letter</button>`;$('cp-'+k).onclick=async e=>{try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text and copy it'}};return}
@@ -398,11 +698,81 @@ function stepAct(c,k,a){
  else c.steps[k]={...c.steps[k],s:a,e:today()};
  c.log.push({k,s:a,d:today()});c.u=new Date().toISOString();save();render();
 }
+// ---- New case: six tappable cards. Writes exactly the same case fields as the old form. ----
+const PL=['ig','fb','x','yt','tt','rd','li','th','gm','ot'];
+// Platform glyphs for the New case chips: monochrome, currentColor, 24x24 viewBox, drawn at 20px in a 24px box.
+// Brand glyphs (Instagram, Facebook, X, YouTube, TikTok, Reddit, Threads, Google Maps) are Simple Icons paths
+// (simpleicons.org, CC0), used unaltered. Change their size only through PLS below, never by editing a path.
+// LinkedIn is not in Simple Icons, so 'li' is a neutral drawn briefcase, not LinkedIn's logo; 'ot' is generic dots.
+const PLG={
+ ig:'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077', // Instagram
+ fb:'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z', // Facebook
+ x:'M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z',  // X
+ yt:'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z', // YouTube
+ tt:'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z', // TikTok
+ rd:'M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z', // Reddit
+ li:'M3.8 7.6h16.4a2.2 2.2 0 0 1 2.2 2.2v8.4a2.2 2.2 0 0 1-2.2 2.2H3.8a2.2 2.2 0 0 1-2.2-2.2v-8.4a2.2 2.2 0 0 1 2.2-2.2Zm6-4.2h4.4a1.6 1.6 0 0 1 1.6 1.6v2.6H8.2V5a1.6 1.6 0 0 1 1.6-1.6Zm3.6 2h-2.8a.8.8 0 0 0-.8.8v1.4h4.4V6.2a.8.8 0 0 0-.8-.8Z', // LinkedIn (not in Simple Icons: neutral briefcase, drawn here)
+ th:'M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z', // Threads
+ gm:'M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z', // Google Maps
+ ot:'M5 9.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zm7 0a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zm7 0a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8z' // generic three dots
+};
+// Optical size per glyph so all ten read at the same weight at 20px. Starting values: heavy shapes
+// (Instagram's rounded square, Reddit's face) shrink a little, thin ones (X, Threads) stay at full size.
+// Tune after pasting by looking at the 20px preview, never by editing the paths.
+const PLS={ig:1,fb:.9,x:1,yt:.9,tt:1.08,rd:.95,li:.9,th:1,gm:1.08,ot:1};
+const plGlyph=k=>`<span class="pg" aria-hidden="true">${PLG[k]?`<svg viewBox="0 0 24 24" style="--s:${PLS[k]||1}"><path d="${PLG[k]}"/></svg>`:''}</span>`;
+const WA=[['account','Account disabled / suspended','You can\'t log in, or the profile is gone.'],['content','A post or video was removed','One piece of your content was taken down.'],['restrict','Features restricted / limited','You can log in, but can\'t post, comment, message or go live.'],['money','Monetisation removed','Ads, payouts or the partner programme were switched off.']];
+const WR=[['IN','India','Full appeal'],['EU','European Union','Full appeal'],['OT','Somewhere else','Track only · routes vary']];
+const WI=[['innocent','I did not break the rule they cited','The decision was a mistake.'],['hacked','Someone else got into my account','The activity was not yours.'],['violated','I did break a rule','You will ask for the account back, honestly.']];
+const WF=[['handle','The account handle','@yourhandle'],['date','When it happened',''],['reason','What they said, exactly','Copy the words from the notice'],['facts','Your side','What you actually did, in plain facts']];
+const WS=['Platform','What happened','Where you live','The facts','Be honest','Review'];
+let W=null;
+const ICX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',ICB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
 function openCase(c){
- const f=$('fCase');f.reset();f.dataset.id=c?.id||'';$('dlgT').textContent=c?'Edit case':'New case';
- if(c){$('cPlat').value=c.plat in P?c.plat:'ot';$('cRegion').value=['IN','EU','OT'].includes(c.region)?c.region:'OT';$('cHandle').value=c.handle;$('cEmail').value=c.email||'';$('cAction').value=['account','content','restrict','money'].includes(c.action)?c.action:'account';$('cDate').value=c.date;$('cReason').value=c.reason||'';$('cFacts').value=c.facts;$('cEvid').value=c.evid||'';({innocent:$('iInn'),hacked:$('iHack'),violated:$('iViol')})[c.inn].checked=true}
- else $('cDate').value=today();
- $('dlg').showModal();
+ W={step:c?6:1,sub:0,id:c?c.id:'',d:c?{plat:c.plat in P?c.plat:'ot',action:['account','content','restrict','money'].includes(c.action)?c.action:'account',region:['IN','EU','OT'].includes(c.region)?c.region:'OT',handle:c.handle||'',date:c.date||'',reason:c.reason||'',facts:c.facts||'',email:c.email||'',evid:c.evid||'',inn:c.inn}:{plat:'',action:'',region:'',handle:'',date:'',reason:'',facts:'',email:'',evid:'',inn:''}};
+ wzRender();$('wiz').showModal();
+}
+function wzGo(n,sub){W.step=n;W.sub=sub||0;wzRender()}
+function wzBack(){if(W.step===4&&W.sub>0){W.sub--;wzRender()}else if(W.step>1)wzGo(W.step-1,W.step-1===4?3:0)}
+function opt(name,v,label,line,extra){const on=W.d[name]===v;return `<button type="button" class="wopt${on?' on':''}" data-set="${name}" data-v="${v}" aria-pressed="${on}"><span class="wl">${label}${extra||''}</span>${line?`<span class="wsub">${line}</span>`:''}</button>`}
+function wzMissing(){return['handle','facts'].filter(k=>!W.d[k].trim()).concat(okDate(W.d.date)?[]:['date'])}
+function wzRender(){
+ const st=W.step;$('wzStep').textContent=`Step ${st} of 6`;$('wzRail').innerHTML=WS.map((_,i)=>`<i class="${i<st-1?'x':i===st-1?'c':''}"></i>`).join('');
+ $('wzBack').disabled=st===1;$('wzBack').setAttribute('aria-disabled',st===1);
+ const pn=W.d.plat?P[W.d.plat].n:'';let h='';
+ if(st===1)h=`<h2 id="wzT" tabindex="-1">Which platform?</h2><div class="wgrid">${PL.map(k=>{const on=W.d.plat===k;return `<button type="button" class="wchip${on?' on':''}" data-set="plat" data-v="${k}" aria-pressed="${on}">${plGlyph(k)}<span>${esc(P[k].n.replace(' (Twitter)',''))}</span></button>`}).join('')}</div>`;
+ if(st===2)h=`<h2 id="wzT" tabindex="-1">What happened?</h2><div class="wlist">${WA.map(([v,l,d])=>opt('action',v,l,d)).join('')}</div>`;
+ if(st===3)h=`<h2 id="wzT" tabindex="-1">Where do you live?</h2><div class="wlist wreg">${WR.map(([v,l,t])=>opt('region',v,l,'',`<span class="wtag">${t}</span>`)).join('')}</div><p class="note">Appeal Desk only shows routes that exist where you live.</p>`;
+ if(st===4){const [k,l,ph]=WF[W.sub],kept=WF.filter(([q],i)=>i!==W.sub&&(q==='date'?okDate(W.d.date):W.d[q].trim()));
+  let field=k==='facts'?`<textarea id="wf" rows="5" placeholder="${ph}">${esc(W.d.facts)}</textarea><details class="wmore"${W.d.email||W.d.evid?' open':''}><summary>Add evidence or the account email (optional)</summary><label for="wfEvid">Evidence you hold</label><textarea id="wfEvid" rows="2" placeholder="Screenshots, IDs, dates, links">${esc(W.d.evid)}</textarea><label for="wfEmail">Email on the account</label><input id="wfEmail" type="email" autocomplete="email" value="${esc(W.d.email)}"></details>`
+   :k==='date'?`<input id="wf" type="date" value="${esc(W.d.date)}" max="${today()}">`:`<input id="wf" value="${esc(W.d[k])}" placeholder="${ph}"${k==='handle'?' autocapitalize="off" autocomplete="off" spellcheck="false"':''}>`;
+  h=`<h2 id="wzT" tabindex="-1">The facts</h2><p class="lbl wsubstep">${W.sub+1} of 4</p>${kept.length?`<div class="kept">${kept.map(([q,ql])=>`<button type="button" class="kchip" data-fact="${q}" aria-label="Change ${ql}"><span>${esc(q==='date'?fmt(W.d.date):W.d[q].length>24?W.d[q].slice(0,24)+'…':W.d[q])}</span><span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
+  <div class="wcard"><label for="wf" class="wq">${l}</label>${field}${k==='reason'?`<button type="button" class="wpaste" id="wPaste">Paste from the notice</button><p class="note" id="wPasteMsg" role="status"></p>`:''}</div>
+  <div class="wnav"><button type="button" class="pri" id="wNext">Next</button><button type="button" id="wSkip">Skip for now</button></div>`}
+ if(st===5)h=`<h2 id="wzT" tabindex="-1">Be honest</h2><div class="wlist">${WI.map(([v,l,d])=>opt('inn',v,l,d)).join('')}</div><p class="note">Appeal Desk will not invent facts for you. If you did break a rule, the letter says so.</p>`;
+ if(st===6){const miss=wzMissing(),f=W.d,fa=WF.map(([q,ql])=>q==='date'?(okDate(f.date)?fmt(f.date):''):f[q].trim()?(q==='reason'?'“'+f[q]+'”':f[q]):'').filter(Boolean).join(' · ');
+  const row=(n,label,val,miss)=>`<button type="button" class="wrow${miss?' miss':''}" data-goto="${n}"><span class="lbl">${label}</span><span class="wv">${val?esc(val.length>140?val.slice(0,140)+'…':val):'<b>Missing: tap to add</b>'}</span></button>`;
+  h=`<h2 id="wzT" tabindex="-1">Review</h2><div class="wrows">${row(1,'Platform',pn)}${row(2,'What happened',(WA.find(a=>a[0]===f.action)||[])[1])}${row(3,'Where you live',(WR.find(a=>a[0]===f.region)||[])[1])}${row(4,'The facts',fa,miss.length)}${miss.length?`<p class="note wmiss">Still needed: ${miss.map(m=>({handle:'the account handle',date:'when it happened',facts:'your side'})[m]).join(', ')}.</p>`:''}${row(5,'Be honest',(WI.find(a=>a[0]===f.inn)||[])[1])}</div>
+  <button type="button" class="pri wsave" id="wSave"${miss.length||!f.plat||!f.action||!f.region||!f.inn?' disabled':''}>Save case</button><p class="note">Nothing is sent to ${esc(pn||'the platform')} yet. You read every word first.</p>`}
+ if(st===6)W.ret=true; // once the review has been seen, every edit returns to it
+ $('wzBody').innerHTML=h;
+ $('wzBody').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{W.d[b.dataset.set]=b.dataset.v;wzGo(W.step===5||W.ret?6:W.step+1)});
+ $('wzBody').querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{const n=+b.dataset.goto;wzGo(n,n===4?Math.max(0,WF.findIndex(([q])=>wzMissing().includes(q))):0)});
+ $('wzBody').querySelectorAll('[data-fact]').forEach(b=>b.onclick=()=>{keepFact();W.sub=WF.findIndex(([q])=>q===b.dataset.fact);wzRender();setTimeout(()=>{const x=$('wf');if(x)x.focus()},0)});
+ if(st===4){
+  $('wNext').onclick=()=>{keepFact();if(W.sub<3)wzGo(4,W.sub+1);else wzGo(W.ret?6:5)};
+  $('wSkip').onclick=()=>{if(W.sub<3)wzGo(4,W.sub+1);else wzGo(W.ret?6:5)};
+  if($('wPaste'))$('wPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;$('wf').value=t.trim();$('wPasteMsg').textContent='Pasted.'}catch(_){$('wPasteMsg').textContent='Your browser did not allow reading the clipboard. Long-press the box and choose Paste.'}};
+ }
+ if(st===6)$('wSave').onclick=wzSave;
+ const t=$('wzT');if(t)t.focus({preventScroll:true});$('wzBody').scrollTop=0;
+}
+function keepFact(){const k=WF[W.sub][0],x=$('wf');if(!x)return;W.d[k]=k==='date'?x.value:x.value.trim();if(k==='facts'){W.d.evid=$('wfEvid').value.trim();W.d.email=$('wfEmail').value.trim()}}
+function wzSave(){
+ const d=W.d,o={plat:d.plat,region:d.region,handle:d.handle.trim(),email:d.email,action:d.action,date:d.date,reason:d.reason.trim(),facts:d.facts.trim(),evid:d.evid,inn:d.inn};
+ o.u=new Date().toISOString();
+ if(W.id){const c=db.cases.find(x=>x.id===W.id);Object.assign(c,o)}else{const c={id:'c'+Date.now(),steps:{},log:[],...o};db.cases.unshift(c);sel=c.id}
+ save();$('wiz').close();W=null;render();
 }
 function panel(msg,data){
  $('list').innerHTML='';
@@ -413,14 +783,10 @@ function panel(msg,data){
 }
 function render(){if(bad){panel('Stored data is damaged: '+bad+'.',raw);return}try{renderList();renderView()}catch(e){panel('Something failed while showing your cases: '+(e&&e.message||e)+'.')}}
 
-$('cPlat').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('bNew').onclick=()=>openCase();
-$('bCancel').onclick=()=>$('dlg').close();
-$('fCase').onsubmit=e=>{e.preventDefault();const f=e.target,id=f.dataset.id;
- const o={plat:$('cPlat').value,region:$('cRegion').value,handle:$('cHandle').value.trim(),email:$('cEmail').value.trim(),action:$('cAction').value,date:$('cDate').value,reason:$('cReason').value.trim(),facts:$('cFacts').value.trim(),evid:$('cEvid').value.trim(),inn:f.querySelector('input[name=inn]:checked').value};
- o.u=new Date().toISOString();
- if(id){const c=db.cases.find(x=>x.id===id);Object.assign(c,o)}else{const c={id:'c'+Date.now(),steps:{},log:[],...o};db.cases.unshift(c);sel=c.id}
- save();$('dlg').close();render()};
+$('bNewTop').onclick=()=>openCase();
+$('wzX').onclick=()=>{$('wiz').close();W=null};
+$('wzBack').onclick=wzBack;
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){sel=b.dataset.id;render();$('view').scrollIntoView({block:'start'})}};
 $('bData').onclick=()=>{$('dataTxt').value=JSON.stringify(db);$('dataMsg').textContent='';$('dData').showModal()};
 $('bCloseData').onclick=()=>$('dData').close();
@@ -433,6 +799,8 @@ try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hos
 $('bUpd').onclick=()=>location.reload();
 $('bSync').onclick=()=>{$('syncMsg').textContent='';paintSync();$('dSync').showModal()};
 $('bCloseSync').onclick=()=>$('dSync').close();
+mqDark.addEventListener('change',applyTheme);
+applyTheme();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sess)syncNow()});
 addEventListener('online',()=>{if(sess)syncNow()});
 render();
