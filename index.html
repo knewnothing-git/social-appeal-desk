@@ -91,7 +91,7 @@ fieldset input{width:22px;min-height:22px;margin-top:2px;flex:none}
 
 <dialog id="dData"><div class="pad">
 <h2 style="font-size:24px">Backup</h2>
-<p class="note">Cases are kept in this browser, and synced to your account when you are signed in. Copy the backup and keep it somewhere safe; paste it back here to restore.</p>
+<p class="note">Cases are kept in this browser, and synced to your account when you are signed in. Copy the backup and keep it somewhere safe. Pasting a backup here merges it into your cases: new cases are added and, where a case already exists, the newer copy is kept. Nothing is removed.</p>
 <textarea id="dataTxt" rows="8"></textarea>
 <div class="acts"><button class="pri" type="button" id="bCopyData">Copy backup</button><button type="button" id="bImport">Restore from text</button><button type="button" id="bCloseData">Close</button></div>
 <p class="note" id="dataMsg"></p>
@@ -198,7 +198,7 @@ if(raw){try{const d=JSON.parse(raw),e=checkAll(d);if(e)bad=e;else db=d}catch(e){
 // ---- Optional sync (Supabase). Local storage stays the source of truth; sync only copies it. ----
 // Accepted v1 limitation: one row per user, last write wins. If two devices edit at the same moment,
 // the later push wins and the other device's change is lost.
-let sb=null,sess=null,syncSt={k:'out',why:''},pushT=null,syncing=null,again=false,justDeleted=false;
+let sb=null,sess=null,syncSt={k:'out',why:''},pushT=null,syncing=null,again=false,justDeleted=false,deleting=false;
 const KS='appealdesk.sync',SB_TOKEN='sb-tufnkierxcclfdmuazzd-auth-token';
 function getMeta(){try{return JSON.parse(localStorage.getItem(KS)||'{}')||{}}catch(_){return{}}}
 function setMeta(m){try{localStorage.setItem(KS,JSON.stringify(m))}catch(_){}}
@@ -209,15 +209,15 @@ function caseTime(c){
  const ds=(c.log||[]).map(l=>l&&l.d).filter(okDate).sort();const d=ds.length?ds[ds.length-1]:c.date;
  if(!okDate(d))return 0;const [y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).getTime();
 }
-// Merge by case id: the newer copy wins; ids on one side only are kept, except a local-only case already
-// known to the server at the last sync (deleted on another device) and a remote-only case deleted here.
-function merge(local,remote,since,del){
- const R=new Map(remote.map(c=>[c.id,c])),L=new Set(local.map(c=>c.id)),out=[];
- const s=since?Date.parse(since):0;
+// Merge by case id: the newer copy wins; ids on one side only are kept, with two exceptions:
+// a local-only case whose id the server held at the last sync (so another device deleted it), and a
+// remote-only case deleted on this device. Deletion is never inferred from timestamps.
+function merge(local,remote,seen,del){
+ const R=new Map(remote.map(c=>[c.id,c])),L=new Set(local.map(c=>c.id)),S=new Set(Array.isArray(seen)?seen:[]),out=[];
  for(const c of remote)if(!L.has(c.id)&&!(del&&del[c.id]))out.push(c);
  for(const c of local){const r=R.get(c.id);
   if(r)out.push(caseTime(r)>caseTime(c)?r:c);
-  else if(!(s&&caseTime(c)<=s))out.push(c)}
+  else if(!S.has(c.id))out.push(c)}
  return out;
 }
 const sameCases=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -250,6 +250,7 @@ async function pull(c,uid){
  cs.forEach(normalizeCase);return{cases:cs,at:data.updated_at};
 }
 async function push(c,uid){
+ if(deleting)return null; // never write while Delete my data is running
  const at=new Date().toISOString();
  const {error}=await c.from(CASES).upsert({user_id:uid,data:{cases:db.cases},updated_at:at},{onConflict:'user_id'});
  if(error)throw error;return at;
@@ -270,11 +271,13 @@ async function syncOnce(){
  }
  let cases=db.cases,changed=false;
  if(first){if(r.cases.length){cases=merge(db.cases,r.cases,null,null);changed=true}}
- else if(r.at!==m.remoteAt){cases=m.dirty?merge(db.cases,r.cases,m.remoteAt,m.del):r.cases;changed=true}
+ else if(r.at!==m.remoteAt){cases=m.dirty?merge(db.cases,r.cases,m.seen,m.del):r.cases;changed=true}
  if(changed&&!sameCases(cases,db.cases))adopt(cases);
  let at=r.at;
  if(m.dirty||!sameCases(db.cases,r.cases))at=await push(c,uid); // first sign-in with both sides empty pushes nothing
- setMeta({uid,remoteAt:at,lastSync:new Date().toISOString(),dirty:0,del:{}});
+ if(deleting)return; // Delete my data started meanwhile: record nothing, it signs out when done
+ // seen = the case ids the server now holds; only these can later be treated as deleted elsewhere.
+ setMeta({uid,remoteAt:at,lastSync:new Date().toISOString(),dirty:0,del:{},seen:db.cases.map(c=>c.id)});
  setSync('ok');
 }
 // Never throws and never blocks the UI; errors become the "not synced" state.
@@ -298,11 +301,13 @@ function paintSync(){
   $('bOut').onclick=async()=>{try{await (await client()).auth.signOut()}catch(_){}sess=null;setSync('out');$('syncMsg').textContent='Signed out. Your cases are still in this browser.'};
   $('bDelRemote').onclick=async e=>{
    if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to delete your synced copy';return}
-   e.target.disabled=true;
-   try{const c=await client(),uid=sess.user.id,{error}=await c.from(CASES).delete().eq('user_id',uid);if(error)throw error;
-    clearTimeout(pushT);await c.auth.signOut();sess=null;setMeta({});justDeleted=true;setSync('out');
+   e.target.disabled=true;deleting=true;clearTimeout(pushT);
+   try{if(syncing)await syncing.catch(()=>{}); // let a push already on the wire land first, so the DELETE comes after it
+    const c=await client(),uid=sess.user.id,{error}=await c.from(CASES).delete().eq('user_id',uid);if(error)throw error;
+    await c.auth.signOut();sess=null;setMeta({});justDeleted=true;setSync('out');
     $('syncMsg').textContent='Deleted from the server. You were signed out so nothing is uploaded again.'}
    catch(err){e.target.disabled=false;$('syncMsg').textContent='Could not delete: '+why(err)+'. Nothing was deleted.'}
+   finally{deleting=false}
   };
  }else{
   box.innerHTML=`<div class="acts"><button type="button" class="pri" id="bGoogle">Continue with Google</button><button type="button" id="bGitHub">Continue with GitHub</button></div><p class="note">Cases stay in this browser. Sign in to use them on your other devices.</p>${justDeleted?'<div class="acts"><button type="button" id="bClearLocal">Also clear the cases in this browser</button></div>':''}`;
@@ -420,7 +425,9 @@ $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){sel=b.dataset.
 $('bData').onclick=()=>{$('dataTxt').value=JSON.stringify(db);$('dataMsg').textContent='';$('dData').showModal()};
 $('bCloseData').onclick=()=>$('dData').close();
 $('bCopyData').onclick=async()=>{try{await navigator.clipboard.writeText($('dataTxt').value);$('dataMsg').textContent='Copied.'}catch(_){$('dataTxt').select();$('dataMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
-$('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$('dataMsg').textContent='That text is not valid JSON. Nothing was saved.';return}const err=checkAll(d);if(err){$('dataMsg').textContent=err+'. Nothing was saved.';return}d.cases.forEach(normalizeCase);try{db=d;bad=null;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
+$('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$('dataMsg').textContent='That text is not valid JSON. Nothing was saved.';return}const err=checkAll(d);if(err){$('dataMsg').textContent=err+'. Nothing was saved.';return}d.cases.forEach(normalizeCase);try{const before=db.cases.length,merged=merge(db.cases,d.cases,null,null),e2=checkAll({cases:merged});if(e2)throw 0;
+ const m=getMeta();if(m.del)for(const c of d.cases)delete m.del[c.id];setMeta(m);
+ db={cases:merged};bad=null;sel=null;save();render();$('dataMsg').textContent='Merged '+d.cases.length+' case(s) from the backup: '+(merged.length-before)+' added, the newer copy kept where a case was already here.'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
 $('build').textContent=BUILD;
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
 $('bUpd').onclick=()=>location.reload();
