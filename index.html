@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Appeal Desk</title>
-<meta name="claude:search" content="A tracker for social media account and content appeals. You log a suspension or takedown, confirm what happened, and follow an escalation ladder of official appeal routes, with a ready-to-copy appeal letter for each step and follow-up reminders. Clean black, white and concrete grey with a yellow accent, like a case file or ticket tracker.">
 <meta name="theme-color" content="#111110">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -96,7 +95,15 @@ fieldset input{width:22px;min-height:22px;margin-top:2px;flex:none}
 <textarea id="dataTxt" rows="8"></textarea>
 <div class="acts"><button class="pri" type="button" id="bCopyData">Copy backup</button><button type="button" id="bImport">Restore from text</button><button type="button" id="bCloseData">Close</button></div>
 <p class="note" id="dataMsg"></p>
+<p class="note">Appeal Desk build <span id="build"></span></p>
 </div></dialog>
+
+<style>
+#upd{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;max-width:560px;margin:0 auto}
+#upd[hidden]{display:none}
+#upd button{background:var(--acc);color:#111110;border-color:var(--acc)}
+</style>
+<div id="upd" hidden role="status"><span>A new version is ready.</span><button type="button" id="bUpd">Reload</button></div>
 
 <style>
 .hero{background:var(--con);border-radius:8px;padding:20px;margin-bottom:20px}
@@ -111,6 +118,7 @@ ol.ladder>li:last-child::after{display:none}
 ol.ladder>li.cur::before{background:var(--acc);border-color:var(--acc);color:#111110}
 ol.ladder>li.won::before{background:var(--ok);border-color:var(--ok);color:var(--bg);content:"✓"}
 ol.ladder>li.den::before{border-color:var(--bad);color:var(--bad)}
+ol.ladder>li.na::before{border-color:var(--line);color:var(--mute);content:"×"}
 ol.ladder>li.lock{opacity:.5}
 .step h3{font-size:19px;margin-bottom:4px}
 .step p{margin:4px 0}
@@ -122,17 +130,17 @@ pre.letter{white-space:pre-wrap;background:var(--con);padding:14px;border-radius
 
 <script>
 {
-const K='appealdesk.v1';
+const K='appealdesk.v1',BUILD='2';
 const P={
- ig:{n:'Instagram',meta:1,ace:1,app:'Open the Instagram app and log in to the affected account. Tap the review option on the notice ("Disagree with decision" / "Request review") and finish any selfie or ID check. If you can still get in, use Settings → Account Status → Request a review.',url:'https://help.instagram.com/',form:'If the in-app review gave no result, use the account-disabled form in the Instagram Help Centre and send it once, with your evidence.'},
- fb:{n:'Facebook',meta:1,ace:1,app:'Log in to Facebook and follow the "Request review" prompt on the notice. If you can still get in, go to Settings → Account Status or Support Inbox and request a review.',url:'https://www.facebook.com/help/',form:'If no review prompt appears, use the disabled-account form in the Facebook Help Centre and send it once, with your evidence.'},
- th:{n:'Threads',meta:1,ace:1,app:'Threads runs on your Instagram account. Log in, open the notice and request a review; Account Status shows the decision.',url:'https://help.instagram.com/',form:'If the in-app review stalls, use the Instagram Help Centre form for the linked Instagram account.'},
- x:{n:'X (Twitter)',app:'Log in to the suspended account, then in a second tab file the "Locked or suspended account" appeal under Account Access in the X Help Centre.',url:'https://help.x.com/en/forms/account-access',form:'If the first appeal is denied, send one follow-up through the same form only when you have new facts or evidence. Read X\'s suspended-accounts page first.',url2:'https://help.x.com/en/managing-your-account/suspended-x-accounts'},
- yt:{n:'YouTube',ace:1,app:'Open YouTube Studio, under the termination notice click Begin review → Start appeal, add your contact email and reasons, then Submit. You have up to one year; send it once only.',url:'https://support.google.com/youtube/answer/2802168',form:'If Studio does not let you appeal, use the form linked on YouTube\'s channel-terminations help page. Do not send duplicates; they slow the review.'},
- tt:{n:'TikTok',ace:1,app:'Log in to the banned account, open the ban notice and tap Appeal. Attach your evidence in the description.',url:'https://support.tiktok.com/en/safety-hc/account-and-user-safety/account-bans-and-restrictions',form:'If the in-app appeal is denied, go to Settings and privacy → Report a problem and send one request with new evidence.'},
- li:{n:'LinkedIn',app:'Log in, follow the restriction notice and complete ID verification if asked. Then contact LinkedIn Help about the restriction.',url:'https://www.linkedin.com/help/linkedin',form:'If the restriction stays, send one second appeal through LinkedIn Help with a screenshot and an exact account of what changed and when.'},
- rd:{n:'Reddit',app:'Log in to the suspended account, then open reddit.com/appeals and submit one appeal for this action. Appeal soon; Reddit\'s ban help page sets a time limit.',url:'https://www.reddit.com/appeals',form:'If the appeal is denied, send one more only with new facts. Reddit may cap appeals per decision and pause appeals from users who file too many. Read Reddit\'s ban help page first.',url2:'https://support.reddithelp.com/hc/en-us/articles/360045734511-My-account-was-banned-for-violating-Reddit-s-rules'},
- ot:{n:'Other platform',app:'Use the appeal button on the notice or in the app\'s account-status page.',url:'',form:'Use the platform\'s help-centre contact form for a second, evidence-backed request.'}
+ ig:{n:'Instagram',meta:1,ace:1,app:'Read the disabled screen for this account before anything else. If it says "You cannot request another review of this decision", Instagram has already used its one review and this route is not offered: mark it Not offered on my account and move on. If the notice still offers Disagree with decision or Request review, use it and finish any selfie or ID check.',url:'https://help.instagram.com/',form:'The Instagram Help Centre account-disabled form is retired as of Dec 2026. Do not send it. If you are in India, use the Grievance Officer route. Outside India there is no help-centre form left for a disabled account, so go to the legal route.',go:'https://help.meta.com/requests/1371776380779082/'},
+ fb:{n:'Facebook',meta:1,ace:1,app:'Read the notice on the disabled profile before anything else. If it says you cannot request another review, the one review is used and this route is not offered: mark it Not offered on my account. If it still offers Request review, use it and finish any ID check. (Facebook\'s disabled screen wording: not verified.)',url:'https://www.facebook.com/help/',form:'The Facebook disabled-account help form: not verified as working (Dec 2026), and treated as retired like Instagram\'s. Do not rely on it. In India use the Grievance Officer route; elsewhere go to the legal route.',go:'https://help.meta.com/requests/1371776380779082/'},
+ th:{n:'Threads',meta:1,ace:1,app:'Threads uses your Instagram account, so the Instagram rule applies: read the notice first. If it says you cannot request another review, mark this Not offered on my account. If it still offers a review, use it. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says.',url:'https://help.instagram.com/',form:'No separate Threads form exists that could be checked; the Instagram disabled-account form is retired (Dec 2026). Mark this Not offered on my account unless your notice shows one.'},
+ x:{n:'X (Twitter)',app:'X\'s suspended-accounts page (checked 20 Dec 2026): log in to the suspended account, follow any prompt to confirm your phone or email (that can lift it by itself), then in a new tab file the appeal form linked from that page. The page gives no route if you cannot log in; if so, mark this Not offered on my account.',url:'https://help.x.com/en/managing-your-account/suspended-x-accounts',form:'The same appeal form, help.x.com/forms/general?subtopic=suspended (linked from X\'s page, checked 20 Dec 2026). Send a second request only with new facts or evidence; it also needs you logged in.',url2:'https://help.x.com/forms/general?subtopic=suspended',go:'https://help.x.com/en/rules-and-policies/x-india#item1'},
+ yt:{n:'YouTube',ace:1,app:'YouTube\'s terminations page (checked 20 Dec 2026): open YouTube Studio, below the termination notice click Begin Review → Next → Start Appeal → Next, add your contact email and reasons, Submit. You have one year from the termination, and only two appeals in that year, so make this one complete.',url:'https://support.google.com/youtube/answer/2802168',form:'If Studio will not let you appeal, YouTube\'s page links a fallback form at support.google.com/accounts/contact/suspended?p=youtube (checked 20 Dec 2026). This counts toward the two-appeal limit.',url2:'https://support.google.com/accounts/contact/suspended?p=youtube',go:'support-in@google.com'},
+ tt:{n:'TikTok',ace:1,app:'Log in to the banned account, open the ban notice and tap Appeal if it shows. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says. If your notice shows no Appeal, mark this Not offered on my account.',url:'https://support.tiktok.com/en/safety-hc/account-and-user-safety/account-bans-and-restrictions',form:'Settings and privacy → Report a problem, one request with new evidence. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says.'},
+ li:{n:'LinkedIn',app:'Log in, follow the restriction notice and complete ID verification if asked. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says.',url:'https://www.linkedin.com/help/linkedin',form:'A second request through LinkedIn Help with a screenshot and exact dates. Not verified live on 20 Dec 2026: the help site blocks automated checks, so follow what your own notice says. If Help offers no contact for your restricted account, mark this Not offered on my account.',go:'tmampilly@linkedin.com'},
+ rd:{n:'Reddit',app:'Reddit\'s ban help page (checked 20 Dec 2026): open the ban notification in your Reddit inbox and follow its appeal instructions, explaining why the ban was a mistake. You have six months from the ban.',url:'https://support.reddithelp.com/hc/en-us/articles/360045734511-My-account-was-banned-for-violating-Reddit-s-rules',form:'Reddit\'s help page describes no second route after the appeal (checked 20 Dec 2026). Mark this Not offered on my account unless your notice offers one.'},
+ ot:{n:'Other platform',app:'Use the appeal option on the notice or in the app\'s account-status page. Appeal Desk has not checked this platform; if no appeal option is shown, mark this Not offered on my account.',url:'',form:'Use the platform\'s help-centre contact form for a second, evidence-backed request, if it has one. If not, mark this Not offered on my account.'}
 };
 // days to wait before a follow-up is due
 const S={
@@ -147,16 +155,35 @@ const S={
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const days=a=>{if(!a)return 0;const [y,m,d]=a.split('-').map(Number);return Math.floor((new Date().setHours(0,0,0,0)-new Date(y,m-1,d))/864e5)};
+const days=a=>{if(!a)return 0;const [y,m,d]=String(a).split('-').map(Number),n=Math.floor((new Date().setHours(0,0,0,0)-new Date(y,m-1,d))/864e5);return Number.isFinite(n)?n:0};
 const fmt=a=>{if(!a)return'';const [y,m,d]=a.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
 
-let db={cases:[]},sel=null,saved=true;
-try{const r=localStorage.getItem(K);if(r)db=JSON.parse(r)}catch(e){saved=false}
+let db={cases:[]},sel=null,saved=true,bad=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch(e){saved=false}};
+const ST=['submitted','denied','won','na'];
+const okDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&(()=>{const [y,m,x]=d.split('-').map(Number),t=new Date(y,m-1,x);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===x})();
+function validCase(c){
+ if(!c||typeof c!=='object')return'not an object';
+ if(typeof c.id!=='string'||!c.id)return'missing id';
+ if(!(c.plat in P))return'unknown platform "'+c.plat+'"';
+ if(!['IN','EU','OT'].includes(c.region))return'bad region';
+ if(!['account','content','restrict','money'].includes(c.action))return'bad action';
+ if(!['innocent','hacked','violated'].includes(c.inn))return'bad honesty answer';
+ if(typeof c.handle!=='string')return'missing handle';
+ if(!okDate(c.date))return'bad date';
+ if(!c.steps||typeof c.steps!=='object'||Array.isArray(c.steps))return'steps must be an object';
+ for(const [k,v] of Object.entries(c.steps)){if(!(k in S))return'unknown step "'+k+'"';if(!v||!ST.includes(v.s))return'bad state for step '+k}
+ if(!Array.isArray(c.log))return'log must be a list';
+ for(const l of c.log){if(!l||!(l.k in S))return'history entry with unknown step';if(!ST.includes(l.s)&&l.s!=='reset')return'history entry with bad state';if(!okDate(l.d))return'history entry with bad date'}
+ return'';
+}
+const checkAll=d=>{if(!d||!Array.isArray(d.cases))return'no "cases" list';for(let i=0;i<d.cases.length;i++){const e=validCase(d.cases[i]);if(e)return'Case '+(i+1)+': '+e}return''};
+let raw=null;try{raw=localStorage.getItem(K)}catch(e){saved=false}
+if(raw){try{const d=JSON.parse(raw),e=checkAll(d);if(e)bad=e;else db=d}catch(e){bad='stored data is not valid JSON'}}
 
 function ladder(c){
  if(c.inn==='violated')return['app'];
- const p=P[c.plat],L=['app','form'];
+ const p=P[c.plat]||{n:'Unknown platform'},L=['app','form'];
  if(c.region==='IN')L.push('go','gac');
  if(p.meta&&c.action==='content')L.push('ob');
  if(c.region==='EU'&&p.ace)L.push('ace');
@@ -165,12 +192,12 @@ function ladder(c){
 function stepInfo(c,id){
  const p=P[c.plat];
  switch(id){
- case'app':return{d:c.inn==='violated'?p.app+' Use the reinstatement letter below: it owns the mistake and asks for the account back. Do not claim innocence.':p.app,u:p.url};
+ case'app':return{d:c.inn==='violated'?p.app+' Use the reinstatement letter below: it owns the mistake and asks for the account back. Do not claim innocence.':(c.action==='account'&&(c.plat==='ig'||c.plat==='fb'))?p.app+' If the notice does not offer a review, this route is not offered.':p.app,u:p.url};
  case'form':return{d:p.form,u:p.url2||p.url};
- case'go':return{d:'Indian IT Rules 2021 require every platform to name a Grievance Officer in India. Find the contact in the platform\'s India help or transparency page and send the grievance letter below. Keep their reply: you need it for the next step.',u:''};
- case'gac':return{d:'Only after the Grievance Officer has replied (or failed you). File online at gac.gov.in within 30 days of their reply, with Aadhaar sign-in. The committee aims to decide in 30 days. It does not take fraud or cybercrime cases (use 1930 / cybercrime.gov.in for those).',u:'https://gac.gov.in/'};
- case'ob':return{d:'For removed Facebook, Instagram or Threads content only. You need the Oversight Board reference ID from Meta\'s final decision, and the account must still be active. The Board picks only some cases, but its decisions bind Meta.',u:'https://transparency.meta.com/oversight/appealing-to-oversight-board/'};
- case'ace':return{d:'If you live in the EU, this certified body reviews suspensions and removals on Facebook, Instagram, Threads, TikTok and YouTube free of charge. It cannot review a ban made only because your account was linked to another banned account.',u:'https://www.appealscentre.eu/'};
+ case'go':return{d:'The IT Rules 2021 require every significant platform to have a Grievance Officer in India. The official list of platform grievance officers is at gac.gov.in/Home/getSSMIOfficerList.'+(p.go&&p.go.includes('help.meta.com')?' Meta\'s entry for Instagram and Facebook is a help.meta.com request form, and it needs a signed-in Meta account: a disabled account cannot sign in, so file it from any Meta account you can still sign in to and name the disabled handle.':p.go?' This platform\'s listed contact: '+p.go+'.':' This platform is not on that list, so find its Grievance Officer on its own India help or legal page.')+' Send the grievance letter below and keep their reply: you need it for the next step.',u:p.go&&/^https?:/.test(p.go)?p.go:'https://gac.gov.in/Home/getSSMIOfficerList'};
+ case'gac':return{d:'An appeal against the platform Grievance Officer\'s decision, filed online at gac.gov.in. You must have contacted the Grievance Officer first. File within 30 days of their decision, or after 30 days with no reply (as stated in the GAC FAQ, checked 20 Dec 2026). The FAQ does not say whether account bans are covered. For sign-in and other details, check the current requirements on gac.gov.in. It does not take fraud or cybercrime cases (use 1930 / cybercrime.gov.in for those).',u:'https://gac.gov.in/'};
+ case'ob':return{d:'For removed Facebook, Instagram or Threads content only. You need the Oversight Board reference ID from Meta\'s final decision, and the account must still be active. The Board picks only some cases, but its decisions bind Meta. This needs an active account and a reference ID from Meta, so it is not available to a disabled account.',u:'https://transparency.meta.com/oversight/appealing-to-oversight-board/'};
+ case'ace':return{d:'If you live in the EU, this certified body reviews suspensions and removals on Facebook, Instagram, Threads, TikTok, YouTube, Pinterest and Google Maps, free (appealscentre.eu, checked 20 Dec 2026). The platform decision must be under 6 months old. It does not take hacked accounts, accounts judged fake, bot or ban-evading, bans only for being linked to another banned account, impersonation, copyright, under-age removals, or identity-verification outcomes. If yours is one of these, mark this Not offered on my account.',u:'https://www.appealscentre.eu/'};
  case'law':return{d:'When every route above has been used and you still hold that you broke no rule, a lawyer can send a legal notice or advise on court. This app cannot judge your legal case.',u:''};
  }
 }
@@ -180,7 +207,7 @@ function letter(c,id){
  const mail=c.email?`\nContact email: ${c.email}`:'';
  const prior=(c.log||[]).filter(l=>l.s==='submitted').map(l=>`- ${S[l.k].t}: submitted ${fmt(l.d)}`).join('\n');
  const hist=prior?`\n\nWhat I have already done:\n${prior}`:'';
- if(c.inn==='violated')return `Subject: Request to reinstate ${h}\n\nHello ${p} team,\n\nOn ${dt}, my account ${h} was ${act(c)}. ${why}\n\nI understand what I did and accept it was against your rules:\n${c.facts}\n\nI have removed the content involved and read the rules again. I am asking you to reinstate the account and I commit to following the rules from now on.${mail}\n\nThank you,\n${h}`;
+ if(c.inn==='violated')return `Subject: Request to reinstate ${h}\n\nHello ${p} team,\n\nOn ${dt}, my account ${h} was ${act(c)}. ${why}\n\nI understand what I did and accept it was against your rules:\n${c.facts}\n\n${c.action==='content'?'I have removed the content involved':'I have read the rules again and will follow them'}. I am asking you to reinstate the account and I commit to following the rules from now on.${mail}\n\nThank you,\n${h}`;
  const hack=c.inn==='hacked'?'\n\nThis activity was not mine. My account was accessed by someone else; I have since secured it.':'';
  const ask=c.action==='content'?'restore the content':c.action==='money'?'restore monetisation':c.action==='restrict'?'lift the restriction':'restore my account';
  if(id==='go')return `Subject: Grievance under IT Rules 2021 – ${p} account ${h}\n\nTo the Grievance Officer, ${p} (India),\n\nI am a user in India. On ${dt}, my account ${h} was ${act(c)}. ${why}\n\nI did not break this rule. The facts:\n${c.facts}${hack}${ev}${hist}\n\nI ask that a person reviews this decision and that you ${ask}. Please reply with a written decision and its reasons, as required under the IT Rules.${mail}\n\nRegards,\n${h}`;
@@ -192,27 +219,27 @@ const act=c=>({account:'disabled',content:'subject to a content removal',restric
 function state(c){
  const L=ladder(c),st=c.steps||{};
  if(L.some(k=>st[k]?.s==='won'))return{won:1,L};
- const cur=L.find(k=>st[k]?.s!=='denied');return cur?{cur,L}:{done:1,cur:L[L.length-1],L};
+ const cur=L.find(k=>st[k]?.s!=='denied'&&st[k]?.s!=='na');return cur?{cur,L}:{done:1,cur:L[L.length-1],L};
 }
 function renderList(){
  $('storeNote').textContent=saved?'Saved in this browser. Use Backup to keep a copy.':'This browser is not saving. Use Backup before you close the page.';
  if(!db.cases.length){$('list').innerHTML='<p class="note">No cases yet.</p>';return}
  $('list').innerHTML=db.cases.map(c=>{const s=state(c),st=c.steps?.[s.cur];
   const due=!s.won&&!s.done&&st?.s==='submitted'&&S[s.cur].w&&days(st.d)>=S[s.cur].w;
-  return `<button type="button" class="card${c.id===sel?' on':''}" data-id="${esc(c.id)}"><b>${esc(P[c.plat].n)} · ${esc(c.handle)}</b><small>Since ${esc(fmt(c.date))}</small>${s.won?'<span class="chip ok">Resolved in your favour</span>':s.done?'<span class="chip bad">All routes used</span>':`<span class="chip">${esc(S[s.cur].t)}</span>`}${due?'<span class="chip due">Follow up due</span>':''}</button>`}).join('');
+  return `<button type="button" class="card${c.id===sel?' on':''}" data-id="${esc(c.id)}"><b>${esc((P[c.plat]||{n:'Unknown platform'}).n)} · ${esc(c.handle)}</b><small>Since ${esc(fmt(c.date))}</small>${s.won?'<span class="chip ok">Resolved in your favour</span>':s.done?'<span class="chip bad">All routes used</span>':`<span class="chip">${esc(S[s.cur].t)}</span>`}${due?'<span class="chip due">Follow up due</span>':''}</button>`}).join('');
 }
 function renderView(){
  const c=db.cases.find(x=>x.id===sel);
  if(!c){$('view').innerHTML=`<div class="hero"><h1>Fight a wrong ban, step by step</h1><p>Log a suspension or takedown. Appeal Desk lays out every official route for your platform and country, writes the letter for each step, and tells you when to follow up and when to move to the next level. It keeps going until a decision goes your way, as long as you did not break the rule.</p><button class="pri" type="button" id="bNew2">Start a case</button></div><div class="empty"><b>Routes it covers:</b> in-app appeals, help-centre forms, India's Grievance Officer and Grievance Appellate Committee, Meta's Oversight Board, Appeals Centre Europe, and when to see a lawyer.</div>`;$('bNew2').onclick=()=>openCase();return}
  const s=state(c),st=c.steps||{};
- const ban=s.won?'<div class="banner won"><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here has been used. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
- $('view').innerHTML=`<div class="hero"><h1>${esc(P[c.plat].n)} · ${esc(c.handle)}</h1><p>${esc(act(c)[0].toUpperCase()+act(c).slice(1))} on ${esc(fmt(c.date))} (${days(c.date)} days ago). ${c.reason?'Reason given: “'+esc(c.reason)+'”.':''}</p><div class="acts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div></div>${ban}
- <ol class="ladder">${s.L.map(k=>{const i=stepInfo(c,k),x=st[k]||{},isCur=!s.won&&!s.done&&k===s.cur,lock=!s.won&&!s.done&&!isCur&&x.s!=='denied';
+ const ban=s.won?'<div class="banner won"><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here is denied or not offered. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
+ $('view').innerHTML=`<div class="hero"><h1>${esc((P[c.plat]||{n:'Unknown platform'}).n)} · ${esc(c.handle)}</h1><p>${esc(act(c)[0].toUpperCase()+act(c).slice(1))} on ${esc(fmt(c.date))} (${days(c.date)} days ago). ${c.reason?'Reason given: “'+esc(c.reason)+'”.':''}</p><div class="acts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div></div>${ban}
+ <ol class="ladder">${s.L.map(k=>{const i=stepInfo(c,k),x=st[k]||{},isCur=!s.won&&!s.done&&k===s.cur,lock=!s.won&&!s.done&&!isCur&&x.s!=='denied'&&x.s!=='na';
   const due=x.s==='submitted'&&S[k].w&&days(x.d)>=S[k].w;
-  const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
-  const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">I sent it today</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
-  return `<li class="step${x.s==='won'?' won':x.s==='denied'?' den':isCur?' cur':lock?' lock':''}"><h3>${esc(S[k].t)}</h3>${status}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></li>`}).join('')}</ol>
- ${(c.log||[]).length?`<h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone'}[l.s])}</li>`).join('')}</ul>`:''}`;
+  const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='na'?'<span class="chip">Not offered</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
+  const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">I sent it today</button><button type="button" data-a="na" data-k="${k}">Not offered on my account</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
+  return `<li class="step${x.s==='won'?' won':x.s==='denied'?' den':x.s==='na'?' na':isCur?' cur':lock?' lock':''}"><h3>${esc(S[k].t)}</h3>${status}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></li>`}).join('')}</ol>
+ ${(c.log||[]).length?`<h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone',na:'not offered'}[l.s])}</li>`).join('')}</ul>`:''}`;
  $('bEdit').onclick=()=>openCase(c);
  $('bDel').onclick=e=>{if(e.target.dataset.sure){db.cases=db.cases.filter(x=>x.id!==c.id);sel=null;save();render()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}};
  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>stepAct(c,b.dataset.k,b.dataset.a));
@@ -221,17 +248,25 @@ function stepAct(c,k,a){
  if(a==='letter'){const box=$('L-'+k),t=letter(c,k);box.innerHTML=`<pre class="letter">${esc(t)}</pre><button type="button" id="cp-${k}">Copy letter</button>`;$('cp-'+k).onclick=async e=>{try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text and copy it'}};return}
  c.steps=c.steps||{};c.log=c.log||[];
  if(a==='reset')delete c.steps[k];
+ else if(a==='na')c.steps[k]={s:'na',e:today()};
  else if(a==='submitted')c.steps[k]={s:'submitted',d:today()};
  else c.steps[k]={...c.steps[k],s:a,e:today()};
  c.log.push({k,s:a,d:today()});save();render();
 }
 function openCase(c){
  const f=$('fCase');f.reset();f.dataset.id=c?.id||'';$('dlgT').textContent=c?'Edit case':'New case';
- if(c){$('cPlat').value=c.plat;$('cRegion').value=c.region;$('cHandle').value=c.handle;$('cEmail').value=c.email||'';$('cAction').value=c.action;$('cDate').value=c.date;$('cReason').value=c.reason||'';$('cFacts').value=c.facts;$('cEvid').value=c.evid||'';({innocent:$('iInn'),hacked:$('iHack'),violated:$('iViol')})[c.inn].checked=true}
+ if(c){$('cPlat').value=c.plat in P?c.plat:'ot';$('cRegion').value=['IN','EU','OT'].includes(c.region)?c.region:'OT';$('cHandle').value=c.handle;$('cEmail').value=c.email||'';$('cAction').value=['account','content','restrict','money'].includes(c.action)?c.action:'account';$('cDate').value=c.date;$('cReason').value=c.reason||'';$('cFacts').value=c.facts;$('cEvid').value=c.evid||'';({innocent:$('iInn'),hacked:$('iHack'),violated:$('iViol')})[c.inn].checked=true}
  else $('cDate').value=today();
  $('dlg').showModal();
 }
-function render(){renderList();renderView()}
+function panel(msg,data){
+ $('list').innerHTML='';
+ $('view').innerHTML=`<div class="hero"><h1>Appeal Desk could not load your data</h1><p>${esc(msg)}</p><p class="note">Copy your data out first, then reset to get a working app.</p><textarea id="crashTxt" rows="6" readonly></textarea><div class="acts"><button type="button" id="bCrashCopy" class="pri">Copy my data</button><button type="button" id="bReset">Reset stored data</button></div><p class="note" id="crashMsg"></p></div>`;
+ $('crashTxt').value=data??(()=>{try{return localStorage.getItem(K)||''}catch(_){return''}})();
+ $('bCrashCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('crashTxt').value);$('crashMsg').textContent='Copied.'}catch(_){$('crashTxt').select();$('crashMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
+ $('bReset').onclick=e=>{if(e.target.dataset.sure){try{localStorage.removeItem(K)}catch(_){}location.reload()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to erase all cases'}};
+}
+function render(){if(bad){panel('Stored data is damaged: '+bad+'.',raw);return}try{renderList();renderView()}catch(e){panel('Something failed while showing your cases: '+(e&&e.message||e)+'.')}}
 
 $('cPlat').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('bNew').onclick=()=>openCase();
@@ -244,8 +279,10 @@ $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){sel=b.dataset.
 $('bData').onclick=()=>{$('dataTxt').value=JSON.stringify(db);$('dataMsg').textContent='';$('dData').showModal()};
 $('bCloseData').onclick=()=>$('dData').close();
 $('bCopyData').onclick=async()=>{try{await navigator.clipboard.writeText($('dataTxt').value);$('dataMsg').textContent='Copied.'}catch(_){$('dataTxt').select();$('dataMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
-$('bImport').onclick=()=>{try{const d=JSON.parse($('dataTxt').value);if(!Array.isArray(d.cases))throw 0;db=d;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+$('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$('dataMsg').textContent='That text is not valid JSON. Nothing was saved.';return}const err=checkAll(d);if(err){$('dataMsg').textContent=err+'. Nothing was saved.';return}try{db=d;bad=null;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
+$('build').textContent=BUILD;
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
+$('bUpd').onclick=()=>location.reload();
 render();
 }
 </script>
