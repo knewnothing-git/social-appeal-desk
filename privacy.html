@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appeal Desk: Privacy</title>
+<meta name="theme-color" content="#F5F0E6">
+<meta name="theme-color" content="#0B0B0A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="brand/appeal-desk-mark.svg" type="image/svg+xml" sizes="any">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light;
+ --ground:#F5F0E6;--surf:#FFFDF7;--ink:#1B1B1B;--mute:#5E584F;--dim:#7A736A;--rail:#A19A8E;
+ --horn:#DA1E17;--acc:#1B1B1B;--on-acc:#FBEFC0;
+ --bw:2.5px;--bd:var(--bw) solid var(--ink);
+ --shb:3px 3px 0 var(--ink);
+ --fh:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--fb:"DM Sans",system-ui,sans-serif;--fl:"DM Sans",system-ui,sans-serif;
+ --tt:none;--ls-l:.14em}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+ --ground:#0B0B0A;--surf:#161614;--ink:#EFEFE7;--mute:#A3A39A;--dim:#7C7C74;--rail:#5A5A55;
+ --horn:#FF4A3D;--acc:#EFEFE7;--on-acc:#0B0B0A;
+ --bd:var(--bw) solid #EFEFE7;
+ --shb:none;
+ --fh:"Anton",Impact,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--fl:"IBM Plex Mono",ui-monospace,monospace;
+ --ls-l:.16em}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--ground);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
+h1,h2{margin:0;font-family:var(--fh);font-weight:700;line-height:1.1}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:16px 6px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--fh);text-transform:var(--tt);white-space:nowrap}
+.mark{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;color:var(--ink)}
+.admark{width:100%;height:100%;display:block;overflow:visible}
+.admark .hr{fill:var(--horn);stroke:none}
+.admark .hs{fill:none;stroke:var(--horn)}
+.admark .hornset{transform-box:view-box;transform-origin:16.35px 13.11px;animation:ad-kick 1.4s ease-in-out .3s 3}
+.admark .waves path{transform-box:fill-box;transform-origin:0 50%;animation:ad-wave 1.4s ease-out .3s 3 both}
+.admark .w2{animation-delay:.5s!important}
+@keyframes ad-kick{0%,60%,100%{transform:rotate(0)}18%{transform:rotate(-6deg)}36%{transform:rotate(2deg)}}
+@keyframes ad-wave{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:1;transform:scale(1)}}
+nav{display:flex;gap:6px;flex:none}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:var(--bd);background:var(--surf);box-shadow:var(--shb);font:600 15px/1 var(--fb);text-decoration:none;white-space:nowrap}
+.back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.back:active{transform:translate(2px,2px);box-shadow:none}
+:focus-visible{outline:3px solid #2F6BFF;outline-offset:3px}
+@media (prefers-color-scheme:dark){
+ .brand{text-transform:uppercase;font-weight:400;font-size:21px}
+ .back{background:transparent;font-family:var(--fl);text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+}
+@media (max-width:389px){
+ .brand{gap:7px}
+ .back{padding:0 10px}
+}
+@media (max-width:369px){.brand{font-size:15.5px}}
+@media (max-width:369px) and (prefers-color-scheme:dark){.brand{font-size:19px}}
+main{padding-block:6px 44px}
+.doc{max-width:720px}
+h1{font-size:clamp(25px,7vw,38px);margin:16px 0 8px;text-transform:var(--tt)}
+.updated{margin:0 0 4px;font:600 13px/1.4 var(--fl);letter-spacing:.05em;color:var(--mute)}
+section{border:var(--bd);background:var(--surf);box-shadow:var(--shb);padding:18px 18px 20px;margin-top:18px}
+section h2{font-size:clamp(19px,4.8vw,24px);margin-bottom:10px;text-transform:var(--tt)}
+section p{margin:0 0 12px}
+section p:last-child{margin-bottom:0}
+.mail{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+@media (prefers-color-scheme:dark){h1,section h2{text-transform:uppercase;font-weight:400}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.back:active{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand"><span class="mark"><svg class="admark" viewBox="-2.35 2.89 46.31 46.31" aria-hidden="true" focusable="false"><g class="hornset"><path class="hr" d="M12.46 15.40C13.96 13.52 15.97 11.30 18.32 9.23C21.03 6.85 24.35 4.70 25.79 4.09C27.60 6.48 29.31 10.43 30.33 13.81C27.67 13.87 24.70 14.08 22.31 14.50C19.25 15.05 16.83 15.44 14.74 16.10C13.89 16.40 13.28 16.73 12.67 17.13Z"/><path class="hs" stroke-width="0.9" d="M25.83 4.34C27.45 6.59 29.22 10.41 30.30 13.76"/></g><g class="fig" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.3" d="M10.75 16.00C11.62 15.73 12.55 15.50 13.80 15.15"/><path fill="none" stroke-width="2.18" d="M7.34 21.12C7.38 23.05 7.00 24.92 7.22 26.82C7.48 29.16 7.00 31.26 8.17 33.26C8.88 34.48 8.81 36.19 9.07 38.17"/><path fill="none" stroke-width="2.20" d="M9.22 25.45C10.04 26.24 11.33 26.56 12.15 25.93C13.18 25.15 13.48 23.21 13.95 21.45C14.40 19.72 15.15 18.29 15.08 16.55"/><path fill="none" stroke-width="2.26" d="M9.14 37.72C8.29 39.03 7.07 40.25 6.71 41.95C6.29 43.84 5.37 45.58 4.71 47.07"/><path fill="none" stroke-width="2.20" d="M9.20 37.74C10.03 39.27 11.55 40.47 12.07 42.08C12.56 43.62 13.36 45.36 14.25 46.71"/><path fill="none" stroke-width="2.2" d="M7.35 25.20C6.15 26.70 5.05 28.40 4.70 30.40C4.42 32.00 4.30 33.30 4.35 34.60"/><circle stroke="none" cx="4.38" cy="35.25" r="1.25"/><path stroke="none" d="M2.20 17.02C2.03 14.25 3.68 11.95 6.12 11.25C8.64 10.54 11.44 11.57 12.68 13.85C13.85 16.01 13.46 18.89 11.58 20.45C9.62 22.08 6.30 22.22 4.17 20.53C2.97 19.58 2.35 18.39 2.20 17.02Z"/><path stroke="none" d="M13.20 15.74C13.16 14.79 13.72 13.82 14.56 13.39C15.18 13.06 16.14 13.31 16.54 13.91C16.96 14.54 16.77 15.49 16.42 16.25C16.09 16.98 15.82 17.86 15.05 18.17C14.33 18.47 13.51 18.07 13.13 17.42C12.82 16.89 12.91 16.27 13.20 15.74Z"/></g><g class="waves" fill="none" stroke-linecap="round" transform="translate(-7.75 3.64)"><path class="w1 hs" stroke-width="1.8" d="M39.6 3.1C41.3 4.8 42.2 7 42 9.4"/><path class="w2 hs" stroke-width="1.8" d="M42.9 1.3C45.4 3.8 46.6 7.2 46.2 10.7"/></g></svg></span><span>Appeal Desk</span></span><nav><a class="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7"/></svg>Back to app</a></nav></div></header>
+<main class="wrap"><div class="doc">
+<h1>APPEAL DESK: PRIVACY</h1>
+<p class="updated">Last updated 21 December 2026</p>
+<section>
+<h2>What Appeal Desk is</h2>
+<p>Appeal Desk helps you write an appeal for a suspended or restricted social media account. It does not connect to Instagram, Facebook, X or any other platform, and it never sends anything to them. You copy the result and send it yourself.</p>
+</section>
+<section>
+<h2>What we store</h2>
+<p>When you sign in with Google we receive your name, email address and Google account ID, and use them only to identify your account.</p>
+<p>When you save a case we store what you typed into it: the platform, what happened, your region, the dates, the account handle, the policy text you pasted, your side of the story, and any evidence or email you add.</p>
+<p>Cases live in a database on Supabase, hosted in Mumbai, India. The app also keeps a copy in your browser so it works before you sign in.</p>
+</section>
+<section>
+<h2>What we do not do</h2>
+<p>We do not sell your data, we do not share it with advertisers, and we do not use your cases to train anything. The only services involved are Google for sign-in, Supabase for the database and Vercel for hosting.</p>
+</section>
+<section>
+<h2>Deleting your data</h2>
+<p>Email <a class="mail" href="mailto:devsideofmine@gmail.com">devsideofmine@gmail.com</a> from the address you signed in with and your account and every case in it are deleted within 30 days. You can also delete a case in the app yourself.</p>
+</section>
+<section>
+<h2>Cookies</h2>
+<p>Only what keeps you signed in. No advertising or tracking cookies.</p>
+</section>
+</div></main>
+</body>
+</html>
