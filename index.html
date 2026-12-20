@@ -180,7 +180,8 @@ dialog.wiz{width:min(560px,100vw);max-width:100vw;height:min(760px,100dvh);max-h
 .wzbody h2:focus{outline:none}
 .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .wchip{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;text-align:left;box-shadow:none;font:600 15px/1.2 var(--fb);text-transform:none;letter-spacing:0}
-.pm{display:grid;place-items:center;flex:none;width:34px;height:34px;border:2px solid currentColor;font:700 12px/1 var(--fb);letter-spacing:.02em}
+.pg{display:grid;place-items:center;flex:none;width:24px;height:24px}
+.pg svg{width:20px;height:20px;fill:currentColor;transform:scale(var(--s,1))}
 .wchip.on,.wopt.on{background:var(--ink);color:var(--ground);box-shadow:var(--shb)}
 [data-theme=dark] .wchip.on,[data-theme=dark] .wopt.on{background:#EFEFE7;color:#0B0B0A}
 .wlist{display:flex;flex-direction:column;gap:10px}
@@ -357,7 +358,7 @@ pre.letter{white-space:pre-wrap;background:var(--surf);border:var(--bd-dim);bord
 </style>
 <script>
 {
-const K='appealdesk.v1',BUILD='5';
+const K='appealdesk.v1',BUILD='6';
 const MARK=`<svg class="admark" viewBox="-2.35 2.89 46.31 46.31" aria-hidden="true" focusable="false"><g class="hornset"><path class="hr" d="M12.46 15.40C13.96 13.52 15.97 11.30 18.32 9.23C21.03 6.85 24.35 4.70 25.79 4.09C27.60 6.48 29.31 10.43 30.33 13.81C27.67 13.87 24.70 14.08 22.31 14.50C19.25 15.05 16.83 15.44 14.74 16.10C13.89 16.40 13.28 16.73 12.67 17.13Z"/><path class="hs" stroke-width="0.9" d="M25.83 4.34C27.45 6.59 29.22 10.41 30.30 13.76"/></g><g class="fig" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.3" d="M10.75 16.00C11.62 15.73 12.55 15.50 13.80 15.15"/><path fill="none" stroke-width="2.18" d="M7.34 21.12C7.38 23.05 7.00 24.92 7.22 26.82C7.48 29.16 7.00 31.26 8.17 33.26C8.88 34.48 8.81 36.19 9.07 38.17"/><path fill="none" stroke-width="2.20" d="M9.22 25.45C10.04 26.24 11.33 26.56 12.15 25.93C13.18 25.15 13.48 23.21 13.95 21.45C14.40 19.72 15.15 18.29 15.08 16.55"/><path fill="none" stroke-width="2.26" d="M9.14 37.72C8.29 39.03 7.07 40.25 6.71 41.95C6.29 43.84 5.37 45.58 4.71 47.07"/><path fill="none" stroke-width="2.20" d="M9.20 37.74C10.03 39.27 11.55 40.47 12.07 42.08C12.56 43.62 13.36 45.36 14.25 46.71"/><path fill="none" stroke-width="2.2" d="M7.35 25.20C6.15 26.70 5.05 28.40 4.70 30.40C4.42 32.00 4.30 33.30 4.35 34.60"/><circle stroke="none" cx="4.38" cy="35.25" r="1.25"/><path stroke="none" d="M2.20 17.02C2.03 14.25 3.68 11.95 6.12 11.25C8.64 10.54 11.44 11.57 12.68 13.85C13.85 16.01 13.46 18.89 11.58 20.45C9.62 22.08 6.30 22.22 4.17 20.53C2.97 19.58 2.35 18.39 2.20 17.02Z"/><path stroke="none" d="M13.20 15.74C13.16 14.79 13.72 13.82 14.56 13.39C15.18 13.06 16.14 13.31 16.54 13.91C16.96 14.54 16.77 15.49 16.42 16.25C16.09 16.98 15.82 17.86 15.05 18.17C14.33 18.47 13.51 18.07 13.13 17.42C12.82 16.89 12.91 16.27 13.20 15.74Z"/></g><g class="waves" fill="none" stroke-linecap="round" transform="translate(-7.75 3.64)"><path class="w1 hs" stroke-width="1.8" d="M39.6 3.1C41.3 4.8 42.2 7 42 9.4"/><path class="w2 hs" stroke-width="1.8" d="M42.9 1.3C45.4 3.8 46.6 7.2 46.2 10.7"/></g></svg>`;
 // Supabase project for optional sync. The publishable key is meant to be public: row-level security in the database is what protects the data.
 // Legacy anon key, if the publishable key format is ever rejected: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1Zm5raWVyeGNjbGZkbXVhenpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDg1MzAsImV4cCI6MjExMzMyNDUzMH0.EcY8K-ucPd066dte2nMjc_G3ZXHTGH3MM5F8bJBS2Qs
@@ -698,7 +699,28 @@ function stepAct(c,k,a){
 }
 // ---- New case: six tappable cards. Writes exactly the same case fields as the old form. ----
 const PL=['ig','fb','x','yt','tt','rd','li','th','gm','ot'];
-const PLM={ig:'IG',fb:'FB',x:'X',yt:'YT',tt:'TT',rd:'RD',li:'IN',th:'TH',gm:'GM',ot:'?'};
+// Platform glyphs for the New case chips: monochrome, currentColor, 24x24 viewBox, drawn at 20px in a 24px box.
+// Brand glyphs: paste the path "d" string for each platform from Simple Icons (simpleicons.org, CC0),
+// unaltered, between the quotes. Leave a platform empty and its chip shows the name only.
+// LinkedIn is not in Simple Icons (removed from the set), so 'li' has no CC0 source.
+// gm holds a generic map pin until the Google Maps path is pasted; ot is a generic three-dot glyph.
+const PLG={
+ ig:'', // Instagram
+ fb:'', // Facebook
+ x:'',  // X
+ yt:'', // YouTube
+ tt:'', // TikTok
+ rd:'', // Reddit
+ li:'', // LinkedIn (not in Simple Icons)
+ th:'', // Threads
+ gm:'M12 1.5c-4.3 0-7.8 3.4-7.8 7.7 0 5.8 7 12.6 7.3 12.9.3.3.7.3 1 0 .3-.3 7.3-7.1 7.3-12.9 0-4.3-3.5-7.7-7.8-7.7zm0 10.9a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z', // generic map pin, replace with the Google Maps path
+ ot:'M5 9.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zm7 0a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zm7 0a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8z' // generic three dots
+};
+// Optical size per glyph so all ten read at the same weight at 20px. Starting values: heavy shapes
+// (Instagram's rounded square, Reddit's face) shrink a little, thin ones (X, Threads) stay at full size.
+// Tune after pasting by looking at the 20px preview, never by editing the paths.
+const PLS={ig:.86,fb:.9,x:1,yt:.94,tt:.92,rd:.86,li:.9,th:1,gm:.92,ot:1};
+const plGlyph=k=>`<span class="pg" aria-hidden="true">${PLG[k]?`<svg viewBox="0 0 24 24" style="--s:${PLS[k]||1}"><path d="${PLG[k]}"/></svg>`:''}</span>`;
 const WA=[['account','Account disabled / suspended','You can\'t log in, or the profile is gone.'],['content','A post or video was removed','One piece of your content was taken down.'],['restrict','Features restricted / limited','You can log in, but can\'t post, comment, message or go live.'],['money','Monetisation removed','Ads, payouts or the partner programme were switched off.']];
 const WR=[['IN','India','Full appeal'],['EU','European Union','Full appeal'],['OT','Somewhere else','Track only · routes vary']];
 const WI=[['innocent','I did not break the rule they cited','The decision was a mistake.'],['hacked','Someone else got into my account','The activity was not yours.'],['violated','I did break a rule','You will ask for the account back, honestly.']];
@@ -718,7 +740,7 @@ function wzRender(){
  const st=W.step;$('wzStep').textContent=`Step ${st} of 6`;$('wzRail').innerHTML=WS.map((_,i)=>`<i class="${i<st-1?'x':i===st-1?'c':''}"></i>`).join('');
  $('wzBack').disabled=st===1;$('wzBack').setAttribute('aria-disabled',st===1);
  const pn=W.d.plat?P[W.d.plat].n:'';let h='';
- if(st===1)h=`<h2 id="wzT" tabindex="-1">Which platform?</h2><div class="wgrid">${PL.map(k=>{const on=W.d.plat===k;return `<button type="button" class="wchip${on?' on':''}" data-set="plat" data-v="${k}" aria-pressed="${on}"><span class="pm" aria-hidden="true">${PLM[k]}</span><span>${esc(P[k].n.replace(' (Twitter)',''))}</span></button>`}).join('')}</div>`;
+ if(st===1)h=`<h2 id="wzT" tabindex="-1">Which platform?</h2><div class="wgrid">${PL.map(k=>{const on=W.d.plat===k;return `<button type="button" class="wchip${on?' on':''}" data-set="plat" data-v="${k}" aria-pressed="${on}">${plGlyph(k)}<span>${esc(P[k].n.replace(' (Twitter)',''))}</span></button>`}).join('')}</div>`;
  if(st===2)h=`<h2 id="wzT" tabindex="-1">What happened?</h2><div class="wlist">${WA.map(([v,l,d])=>opt('action',v,l,d)).join('')}</div>`;
  if(st===3)h=`<h2 id="wzT" tabindex="-1">Where do you live?</h2><div class="wlist">${WR.map(([v,l,t])=>opt('region',v,l,'',`<span class="wtag">${t}</span>`)).join('')}</div><p class="note">Appeal Desk only shows routes that exist where you live.</p>`;
  if(st===4){const [k,l,ph]=WF[W.sub],kept=WF.filter(([q],i)=>i!==W.sub&&(q==='date'?okDate(W.d.date):W.d[q].trim()));
