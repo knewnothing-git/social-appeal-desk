@@ -718,7 +718,7 @@ const PLG={
 // Optical size per glyph so all ten read at the same weight at 20px. Starting values: heavy shapes
 // (Instagram's rounded square, Reddit's face) shrink a little, thin ones (X, Threads) stay at full size.
 // Tune after pasting by looking at the 20px preview, never by editing the paths.
-const PLS={ig:.86,fb:.9,x:1,yt:.94,tt:.92,rd:.95,li:.9,th:1,gm:.92,ot:1};
+const PLS={ig:1,fb:.9,x:1,yt:.9,tt:1.08,rd:.95,li:.9,th:1,gm:1.08,ot:1};
 const plGlyph=k=>`<span class="pg" aria-hidden="true">${PLG[k]?`<svg viewBox="0 0 24 24" style="--s:${PLS[k]||1}"><path d="${PLG[k]}"/></svg>`:''}</span>`;
 const WA=[['account','Account disabled / suspended','You can\'t log in, or the profile is gone.'],['content','A post or video was removed','One piece of your content was taken down.'],['restrict','Features restricted / limited','You can log in, but can\'t post, comment, message or go live.'],['money','Monetisation removed','Ads, payouts or the partner programme were switched off.']];
 const WR=[['IN','India','Full appeal'],['EU','European Union','Full appeal'],['OT','Somewhere else','Track only · routes vary']];
