@@ -82,6 +82,8 @@ header nav button{padding:0 12px;font-size:15px}
 .newtop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
 [data-theme] header .newtop{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 @media(min-width:1000px){.newtop{display:none}}
+@media(max-width:374px){.brand > span:last-child{display:none}}
+@media(max-width:389px){[data-theme] header nav button:not(.newtop){padding:0 9px}.brand{gap:8px}}
 [data-theme=dark] header nav button,[data-theme=rebellion] header nav button{font-size:12px;padding:0 12px}
 </style>
 <header><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true">AD</span><span>Appeal Desk</span></span><nav><button id="bNewTop" class="newtop" type="button" aria-label="New case" title="New case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bSync" type="button">Sync</button><button id="bData" type="button">Backup</button></nav></div></header>
@@ -121,9 +123,6 @@ dialog h2{text-transform:var(--tt)}
 fieldset{border:var(--bd-dim);border-radius:calc(var(--r) * .75);margin:14px 0 0;padding:8px 12px 12px}
 fieldset label{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin:4px 0;min-height:44px}
 fieldset input{width:22px;min-height:22px;margin:0;flex:none;accent-color:var(--ink)}
-.seg3{display:flex;flex-wrap:wrap;gap:8px}
-.seg3 label{border:var(--bd-dim);border-radius:var(--rb);padding:0 14px;margin:0;background:var(--surf)}
-.seg3 label:has(input:checked){border:var(--bd);box-shadow:var(--shb)}
 </style>
 <dialog id="dlg"><form id="fCase">
 <h2 id="dlgT" style="font-size:28px">New case</h2>
@@ -160,7 +159,6 @@ fieldset input{width:22px;min-height:22px;margin:0;flex:none;accent-color:var(--
 <p id="syncLine" role="status"></p>
 <div id="syncBody"></div>
 <p class="note" id="syncMsg" role="status"></p>
-<fieldset id="themeSet"><legend class="lbl">Look</legend><div class="seg3"><label><input type="radio" name="theme" value="auto"> Auto</label><label><input type="radio" name="theme" value="bright"> Bright</label><label><input type="radio" name="theme" value="rebellion"> Rebellion</label></div><p class="note" style="margin:8px 0 0">Auto follows your system: bright by day, dark when your device is dark.</p></fieldset>
 <div class="acts"><button type="button" id="bCloseSync">Close</button></div>
 </div></dialog>
 
@@ -210,6 +208,8 @@ fieldset input{width:22px;min-height:22px;margin:0;flex:none;accent-color:var(--
 .bar i{height:8px;border-width:2px;border:var(--bd);border-radius:var(--rc);background:transparent}
 .bar i.x{background:var(--ink)}
 .bar i.c{background:var(--seg)}
+[data-theme=bright] .bar{align-items:center}
+[data-theme=bright] .bar i.c{height:16px;box-shadow:2px 2px 0 var(--ink)}
 [data-theme=dark] .bar i.c{border-color:#CDFF04}
 [data-theme=dark] .bar i.o{border:var(--bd-dim)}
 [data-theme=rebellion] .bar i.c{border-color:var(--spot)}
@@ -284,6 +284,15 @@ pre.letter{white-space:pre-wrap;background:var(--surf);border:var(--bd-dim);bord
 [data-theme=dark] .hist h3{text-transform:uppercase;font-weight:400}
 .log{font-size:14px;color:var(--mute);padding-left:18px;margin:0}
 .foot{margin:22px 0 0;padding-top:0;font:12px/1.4 var(--fl);color:var(--mute)}
+.foot p{margin:0}
+.themes{border:0;margin:12px 0 0;padding:0;min-width:0}
+.themes legend{padding:0;margin:0 0 6px;font:600 11px/1.2 var(--fl);letter-spacing:var(--ls-l);text-transform:uppercase;color:var(--mute)}
+.tseg{display:flex;flex-wrap:wrap}
+.tseg label{position:relative;display:inline-flex;align-items:center;min-height:44px;margin:0 0 0 calc(var(--bw) * -1);padding:0 12px;border:var(--bd);background:var(--surf);color:var(--ink);font:600 13px/1 var(--fl);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tseg label:first-child{margin-left:0}
+.tseg input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.tseg label:has(input:checked){background:var(--ink);color:var(--ground);z-index:1}
+.tseg label:has(input:focus-visible){outline:3px solid #2F6BFF;outline-offset:2px;z-index:2}
 [data-theme=dark] .foot{letter-spacing:.12em}
 [data-theme=rebellion] .foot{border-top:var(--bd);padding-top:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink)}
 /* Hero / empty state */
@@ -568,6 +577,8 @@ function rungState(s,st,k,i){const x=st[k]||{};
 // Theme control lives in the Sync dialog; the choice is stored on its own key, never in the backup.
 const KT='appealdesk.theme',mqDark=matchMedia('(prefers-color-scheme: dark)');
 function themePref(){try{const p=localStorage.getItem(KT);return['auto','bright','rebellion'].includes(p)?p:'auto'}catch(_){return'auto'}}
+function themeCtl(){const p=themePref();return `<fieldset class="themes"><legend>Look</legend><div class="tseg">${[['auto','Auto'],['bright','Bright'],['rebellion','Rebellion']].map(([v,n])=>`<label><input type="radio" name="theme" value="${v}"${p===v?' checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>`}
+function bindTheme(){document.querySelectorAll('input[name=theme]').forEach(r=>r.onchange=()=>{try{localStorage.setItem(KT,r.value)}catch(_){}applyTheme()})}
 function applyTheme(){const p=themePref(),t=p==='bright'?'bright':p==='rebellion'?'rebellion':(mqDark.matches?'dark':'bright');
  document.documentElement.dataset.theme=t;
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content={bright:'#F5F0E6',dark:'#0B0B0A',rebellion:'#E9E4D6'}[t];
@@ -585,6 +596,7 @@ function renderView(){
   const intro=`<h1>Fight a wrong ban, step by step</h1><p>Log a suspension or takedown. Appeal Desk lays out every official route for your platform and country, writes the letter for each step, and tells you when to follow up and when to move to the next level. It keeps going until a decision goes your way, as long as you did not break the rule.</p><button class="pri" type="button" id="bNew2">Start a case</button>`;
   const routes=`<b>Routes it covers:</b> in-app appeals, help-centre forms, India's Grievance Officer and Grievance Appellate Committee, Meta's Oversight Board, Appeals Centre Europe, and when to see a lawyer.`;
   $('view').innerHTML=db.cases.length?`<div class="hero">${intro}</div><div class="empty">${routes}</div>`:`<div class="hero" data-theme="rebellion"><span class="stamp" aria-hidden="true">AD</span>${intro}</div><div class="empty" data-theme="rebellion">${routes}</div>`;
+  $('view').insertAdjacentHTML('beforeend',`<footer class="foot">${themeCtl()}</footer>`);bindTheme();
   $('bNew2').onclick=()=>openCase();return}
  const s=state(c),st=c.steps||{},pn=(P[c.plat]||{n:'Unknown platform'}).n;
  const ban=s.won?'<div class="banner won" data-theme="rebellion"><span class="stamp" aria-hidden="true">WON</span><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here is denied or not offered. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
@@ -610,7 +622,8 @@ function renderView(){
   <div class="more" id="M-${k}"${open?'':' hidden'}><h4 class="lbl" style="margin:0 0 8px">${esc(S[k].t)}</h4>${status?`<p>${status}</p>`:''}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></div></article></li>`}).join('')}</ol>
  ${(c.log||[]).length?`<section class="hist"><h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone',na:'not offered'}[l.s])}</li>`).join('')}</ul></section>`:''}
  <div class="cacts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div>
- <p class="foot" id="foot">${esc(footText(c))}</p>`;
+ <footer class="foot"><p id="foot">${esc(footText(c))}</p>${themeCtl()}</footer>`;
+ bindTheme();
  $('bEdit').onclick=()=>openCase(c);
  $('bDel').onclick=e=>{if(e.target.dataset.sure){const m=getMeta();m.del=m.del||{};m.del[c.id]=new Date().toISOString();setMeta(m);db.cases=db.cases.filter(x=>x.id!==c.id);sel=null;save();render()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}};
  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>stepAct(c,b.dataset.k,b.dataset.a));
@@ -664,7 +677,6 @@ try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hos
 $('bUpd').onclick=()=>location.reload();
 $('bSync').onclick=()=>{$('syncMsg').textContent='';paintSync();$('dSync').showModal()};
 $('bCloseSync').onclick=()=>$('dSync').close();
-document.querySelectorAll('input[name=theme]').forEach(r=>r.onchange=()=>{try{localStorage.setItem(KT,r.value)}catch(_){}applyTheme()});
 mqDark.addEventListener('change',applyTheme);
 applyTheme();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sess)syncNow()});
