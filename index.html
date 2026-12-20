@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Appeal Desk</title>
-<meta name="claude:search" content="A tracker for social media account and content appeals. You log a suspension or takedown, confirm what happened, and follow an escalation ladder of official appeal routes, with a ready-to-copy appeal letter for each step and follow-up reminders. Clean black, white and concrete grey with a yellow accent, like a case file or ticket tracker.">
 <meta name="theme-color" content="#111110">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -208,7 +207,7 @@ function letter(c,id){
  const mail=c.email?`\nContact email: ${c.email}`:'';
  const prior=(c.log||[]).filter(l=>l.s==='submitted').map(l=>`- ${S[l.k].t}: submitted ${fmt(l.d)}`).join('\n');
  const hist=prior?`\n\nWhat I have already done:\n${prior}`:'';
- if(c.inn==='violated')return `Subject: Request to reinstate ${h}\n\nHello ${p} team,\n\nOn ${dt}, my account ${h} was ${act(c)}. ${why}\n\nI understand what I did and accept it was against your rules:\n${c.facts}\n\nI have removed the content involved and read the rules again. I am asking you to reinstate the account and I commit to following the rules from now on.${mail}\n\nThank you,\n${h}`;
+ if(c.inn==='violated')return `Subject: Request to reinstate ${h}\n\nHello ${p} team,\n\nOn ${dt}, my account ${h} was ${act(c)}. ${why}\n\nI understand what I did and accept it was against your rules:\n${c.facts}\n\n${c.action==='content'?'I have removed the content involved':'I have read the rules again and will follow them'}. I am asking you to reinstate the account and I commit to following the rules from now on.${mail}\n\nThank you,\n${h}`;
  const hack=c.inn==='hacked'?'\n\nThis activity was not mine. My account was accessed by someone else; I have since secured it.':'';
  const ask=c.action==='content'?'restore the content':c.action==='money'?'restore monetisation':c.action==='restrict'?'lift the restriction':'restore my account';
  if(id==='go')return `Subject: Grievance under IT Rules 2021 – ${p} account ${h}\n\nTo the Grievance Officer, ${p} (India),\n\nI am a user in India. On ${dt}, my account ${h} was ${act(c)}. ${why}\n\nI did not break this rule. The facts:\n${c.facts}${hack}${ev}${hist}\n\nI ask that a person reviews this decision and that you ${ask}. Please reply with a written decision and its reasons, as required under the IT Rules.${mail}\n\nRegards,\n${h}`;
@@ -282,7 +281,7 @@ $('bCloseData').onclick=()=>$('dData').close();
 $('bCopyData').onclick=async()=>{try{await navigator.clipboard.writeText($('dataTxt').value);$('dataMsg').textContent='Copied.'}catch(_){$('dataTxt').select();$('dataMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
 $('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$('dataMsg').textContent='That text is not valid JSON. Nothing was saved.';return}const err=checkAll(d);if(err){$('dataMsg').textContent=err+'. Nothing was saved.';return}try{db=d;bad=null;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
 $('build').textContent=BUILD;
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
 $('bUpd').onclick=()=>location.reload();
 render();
 }
