@@ -1,9 +1,9 @@
 // Bump V in the same commit as any change to a cached file, and keep it equal to BUILD in index.html.
-const V = '4';
+const V = '5';
 // Supabase API and auth calls must never be served from cache.
 const SUPA_URL = 'https://tufnkierxcclfdmuazzd.supabase.co';
 const C = 'appeal-desk-v' + V;
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './brand/appeal-desk-mark.svg'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
