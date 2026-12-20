@@ -9,7 +9,7 @@ An installable PWA that helps a user appeal a social media account suspension or
 - No backend. Data stays in the browser (localStorage).
 
 ## Run / deploy
-**Vercel:** go to vercel.com/new, import `knewnothing-git/social-appeal-desk`, Framework Preset = Other, leave Build Command and Output Directory empty, Deploy. `vercel.json` sets no-cache on `sw.js`/`index.html` so updates reach installed apps.
+**Vercel:** go to vercel.com/new, import `knewnothing-git/social-appeal-desk`, Framework Preset = Other, leave Build Command and Output Directory empty, Deploy. `vercel.json` sets `max-age=0, must-revalidate` on `/`, `/index.html` and `/sw.js`, and keeps `Service-Worker-Allowed: /` on `sw.js`.
 
 **Releasing a change:** bump `V` in `sw.js` in the same commit as any change to a cached file (`index.html`, `manifest.json`, icons), and set `BUILD` in `index.html` to the same value. Installed copies then show "A new version is ready. Reload." The build number is shown in the Backup dialog.
 
@@ -32,4 +32,4 @@ Checked 20 Dec 2026. "Not verified" means the platform's help site blocks automa
 | LinkedIn | Restriction notice + ID verification, LinkedIn Help (not verified) | — | tmampilly@linkedin.com | 20 Dec 2026 |
 | Reddit | Appeal via instructions in the inbox ban notification, within 6 months | No second route described | Not on the list | 20 Dec 2026 |
 | Appeals Centre Europe (EU) | Free review for Facebook, Instagram, Threads, TikTok, YouTube, Pinterest, Google Maps; decision under 6 months old | Hacked, fake/bot/ban-evasion, linked-account, impersonation, copyright, under-age, ID-verification cases | — | 20 Dec 2026 |
-| GAC (India) | Appeal against the Grievance Officer's decision at gac.gov.in, within 30 days of it or after 30 days with no reply | FAQ does not say whether account bans are covered | — | 20 Dec 2026 |
+| GAC (India) | Appeal against the Grievance Officer's decision at gac.gov.in, within 30 days of the Grievance Officer's decision; the no-reply route is in the IT Rules, not the FAQ | FAQ does not say whether account bans are covered | — | 20 Dec 2026 |
