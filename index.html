@@ -148,16 +148,35 @@ const S={
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const days=a=>{if(!a)return 0;const [y,m,d]=a.split('-').map(Number);return Math.floor((new Date().setHours(0,0,0,0)-new Date(y,m-1,d))/864e5)};
+const days=a=>{if(!a)return 0;const [y,m,d]=String(a).split('-').map(Number),n=Math.floor((new Date().setHours(0,0,0,0)-new Date(y,m-1,d))/864e5);return Number.isFinite(n)?n:0};
 const fmt=a=>{if(!a)return'';const [y,m,d]=a.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
 
-let db={cases:[]},sel=null,saved=true;
-try{const r=localStorage.getItem(K);if(r)db=JSON.parse(r)}catch(e){saved=false}
+let db={cases:[]},sel=null,saved=true,bad=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch(e){saved=false}};
+const ST=['submitted','denied','won','na'];
+const okDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&(()=>{const [y,m,x]=d.split('-').map(Number),t=new Date(y,m-1,x);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===x})();
+function validCase(c){
+ if(!c||typeof c!=='object')return'not an object';
+ if(typeof c.id!=='string'||!c.id)return'missing id';
+ if(!(c.plat in P))return'unknown platform "'+c.plat+'"';
+ if(!['IN','EU','OT'].includes(c.region))return'bad region';
+ if(!['account','content','restrict','money'].includes(c.action))return'bad action';
+ if(!['innocent','hacked','violated'].includes(c.inn))return'bad honesty answer';
+ if(typeof c.handle!=='string')return'missing handle';
+ if(!okDate(c.date))return'bad date';
+ if(!c.steps||typeof c.steps!=='object'||Array.isArray(c.steps))return'steps must be an object';
+ for(const [k,v] of Object.entries(c.steps)){if(!(k in S))return'unknown step "'+k+'"';if(!v||!ST.includes(v.s))return'bad state for step '+k}
+ if(!Array.isArray(c.log))return'log must be a list';
+ for(const l of c.log){if(!l||!(l.k in S))return'history entry with unknown step';if(!ST.includes(l.s)&&l.s!=='reset')return'history entry with bad state';if(!okDate(l.d))return'history entry with bad date'}
+ return'';
+}
+const checkAll=d=>{if(!d||!Array.isArray(d.cases))return'no "cases" list';for(let i=0;i<d.cases.length;i++){const e=validCase(d.cases[i]);if(e)return'Case '+(i+1)+': '+e}return''};
+let raw=null;try{raw=localStorage.getItem(K)}catch(e){saved=false}
+if(raw){try{const d=JSON.parse(raw),e=checkAll(d);if(e)bad=e;else db=d}catch(e){bad='stored data is not valid JSON'}}
 
 function ladder(c){
  if(c.inn==='violated')return['app'];
- const p=P[c.plat],L=['app','form'];
+ const p=P[c.plat]||{n:'Unknown platform'},L=['app','form'];
  if(c.region==='IN')L.push('go','gac');
  if(p.meta&&c.action==='content')L.push('ob');
  if(c.region==='EU'&&p.ace)L.push('ace');
@@ -200,14 +219,14 @@ function renderList(){
  if(!db.cases.length){$('list').innerHTML='<p class="note">No cases yet.</p>';return}
  $('list').innerHTML=db.cases.map(c=>{const s=state(c),st=c.steps?.[s.cur];
   const due=!s.won&&!s.done&&st?.s==='submitted'&&S[s.cur].w&&days(st.d)>=S[s.cur].w;
-  return `<button type="button" class="card${c.id===sel?' on':''}" data-id="${esc(c.id)}"><b>${esc(P[c.plat].n)} · ${esc(c.handle)}</b><small>Since ${esc(fmt(c.date))}</small>${s.won?'<span class="chip ok">Resolved in your favour</span>':s.done?'<span class="chip bad">All routes used</span>':`<span class="chip">${esc(S[s.cur].t)}</span>`}${due?'<span class="chip due">Follow up due</span>':''}</button>`}).join('');
+  return `<button type="button" class="card${c.id===sel?' on':''}" data-id="${esc(c.id)}"><b>${esc((P[c.plat]||{n:'Unknown platform'}).n)} · ${esc(c.handle)}</b><small>Since ${esc(fmt(c.date))}</small>${s.won?'<span class="chip ok">Resolved in your favour</span>':s.done?'<span class="chip bad">All routes used</span>':`<span class="chip">${esc(S[s.cur].t)}</span>`}${due?'<span class="chip due">Follow up due</span>':''}</button>`}).join('');
 }
 function renderView(){
  const c=db.cases.find(x=>x.id===sel);
  if(!c){$('view').innerHTML=`<div class="hero"><h1>Fight a wrong ban, step by step</h1><p>Log a suspension or takedown. Appeal Desk lays out every official route for your platform and country, writes the letter for each step, and tells you when to follow up and when to move to the next level. It keeps going until a decision goes your way, as long as you did not break the rule.</p><button class="pri" type="button" id="bNew2">Start a case</button></div><div class="empty"><b>Routes it covers:</b> in-app appeals, help-centre forms, India's Grievance Officer and Grievance Appellate Committee, Meta's Oversight Board, Appeals Centre Europe, and when to see a lawyer.</div>`;$('bNew2').onclick=()=>openCase();return}
  const s=state(c),st=c.steps||{};
  const ban=s.won?'<div class="banner won"><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here is denied or not offered. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
- $('view').innerHTML=`<div class="hero"><h1>${esc(P[c.plat].n)} · ${esc(c.handle)}</h1><p>${esc(act(c)[0].toUpperCase()+act(c).slice(1))} on ${esc(fmt(c.date))} (${days(c.date)} days ago). ${c.reason?'Reason given: “'+esc(c.reason)+'”.':''}</p><div class="acts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div></div>${ban}
+ $('view').innerHTML=`<div class="hero"><h1>${esc((P[c.plat]||{n:'Unknown platform'}).n)} · ${esc(c.handle)}</h1><p>${esc(act(c)[0].toUpperCase()+act(c).slice(1))} on ${esc(fmt(c.date))} (${days(c.date)} days ago). ${c.reason?'Reason given: “'+esc(c.reason)+'”.':''}</p><div class="acts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div></div>${ban}
  <ol class="ladder">${s.L.map(k=>{const i=stepInfo(c,k),x=st[k]||{},isCur=!s.won&&!s.done&&k===s.cur,lock=!s.won&&!s.done&&!isCur&&x.s!=='denied'&&x.s!=='na';
   const due=x.s==='submitted'&&S[k].w&&days(x.d)>=S[k].w;
   const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='na'?'<span class="chip">Not offered</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
@@ -229,11 +248,18 @@ function stepAct(c,k,a){
 }
 function openCase(c){
  const f=$('fCase');f.reset();f.dataset.id=c?.id||'';$('dlgT').textContent=c?'Edit case':'New case';
- if(c){$('cPlat').value=c.plat;$('cRegion').value=c.region;$('cHandle').value=c.handle;$('cEmail').value=c.email||'';$('cAction').value=c.action;$('cDate').value=c.date;$('cReason').value=c.reason||'';$('cFacts').value=c.facts;$('cEvid').value=c.evid||'';({innocent:$('iInn'),hacked:$('iHack'),violated:$('iViol')})[c.inn].checked=true}
+ if(c){$('cPlat').value=c.plat in P?c.plat:'ot';$('cRegion').value=['IN','EU','OT'].includes(c.region)?c.region:'OT';$('cHandle').value=c.handle;$('cEmail').value=c.email||'';$('cAction').value=['account','content','restrict','money'].includes(c.action)?c.action:'account';$('cDate').value=c.date;$('cReason').value=c.reason||'';$('cFacts').value=c.facts;$('cEvid').value=c.evid||'';({innocent:$('iInn'),hacked:$('iHack'),violated:$('iViol')})[c.inn].checked=true}
  else $('cDate').value=today();
  $('dlg').showModal();
 }
-function render(){renderList();renderView()}
+function panel(msg,data){
+ $('list').innerHTML='';
+ $('view').innerHTML=`<div class="hero"><h1>Appeal Desk could not load your data</h1><p>${esc(msg)}</p><p class="note">Copy your data out first, then reset to get a working app.</p><textarea id="crashTxt" rows="6" readonly></textarea><div class="acts"><button type="button" id="bCrashCopy" class="pri">Copy my data</button><button type="button" id="bReset">Reset stored data</button></div><p class="note" id="crashMsg"></p></div>`;
+ $('crashTxt').value=data??(()=>{try{return localStorage.getItem(K)||''}catch(_){return''}})();
+ $('bCrashCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('crashTxt').value);$('crashMsg').textContent='Copied.'}catch(_){$('crashTxt').select();$('crashMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
+ $('bReset').onclick=e=>{if(e.target.dataset.sure){try{localStorage.removeItem(K)}catch(_){}location.reload()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to erase all cases'}};
+}
+function render(){if(bad){panel('Stored data is damaged: '+bad+'.',raw);return}try{renderList();renderView()}catch(e){panel('Something failed while showing your cases: '+(e&&e.message||e)+'.')}}
 
 $('cPlat').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('bNew').onclick=()=>openCase();
@@ -246,7 +272,7 @@ $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){sel=b.dataset.
 $('bData').onclick=()=>{$('dataTxt').value=JSON.stringify(db);$('dataMsg').textContent='';$('dData').showModal()};
 $('bCloseData').onclick=()=>$('dData').close();
 $('bCopyData').onclick=async()=>{try{await navigator.clipboard.writeText($('dataTxt').value);$('dataMsg').textContent='Copied.'}catch(_){$('dataTxt').select();$('dataMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
-$('bImport').onclick=()=>{try{const d=JSON.parse($('dataTxt').value);if(!Array.isArray(d.cases))throw 0;db=d;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
+$('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$('dataMsg').textContent='That text is not valid JSON. Nothing was saved.';return}const err=checkAll(d);if(err){$('dataMsg').textContent=err+'. Nothing was saved.';return}try{db=d;bad=null;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.endsWith('claudeusercontent.com'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
 render();
 }
