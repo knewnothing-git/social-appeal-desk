@@ -22,7 +22,7 @@ document.documentElement.dataset.theme=t;})();
  --na:#F8D7D2;--cur:#FBEFC0;--lock:#EFE9DD;--done:#CDEBD6;--den:#F8D7D2;
  --acc:#1B1B1B;--on-acc:#FBEFC0;--seg:#FBEFC0;--next:var(--ink);--next-bg:transparent;--cur-num:var(--ink);--cur-bd:var(--ink);
  --bw:2.5px;--bd:var(--bw) solid var(--ink);--bd-dim:var(--bw) solid var(--ink);
- --r:10px;--rc:999px;--rb:9px;
+ --r:0;--rc:0;--rb:0;
  --sh:3px 3px 0 #D6CFC2;--shb:3px 3px 0 var(--ink);--shc:7px 7px 0 var(--ink);--sh-go:3px 3px 0 #8A8378;
  --fh:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--fb:"DM Sans",system-ui,sans-serif;--fl:"DM Sans",system-ui,sans-serif;--fn:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--fc:"DM Sans",system-ui,sans-serif;
  --tt:none;--ls-l:.14em;--tilt:0deg;--grain:none}
@@ -30,7 +30,7 @@ document.documentElement.dataset.theme=t;})();
  --ground:#0B0B0A;--paper:#0B0B0A;--surf:#161614;--ink:#EFEFE7;--mute:#A3A39A;--dim:#7C7C74;--rail:#5A5A55;
  --na:#161614;--cur:#161614;--lock:#161614;--done:#161614;--den:#161614;
  --acc:#EFEFE7;--on-acc:#0B0B0A;--seg:#CDFF04;--next:var(--ink);--next-bg:transparent;--cur-num:#CDFF04;--cur-bd:#CDFF04;
- --bd:var(--bw) solid #EFEFE7;--bd-dim:var(--bw) solid #4E4E49;
+ --bd:var(--bw) solid #EFEFE7;--bd-dim:var(--bw) solid #686862;
  --r:0;--rc:0;--rb:0;
  --sh:none;--shb:none;--shc:none;--sh-go:none;
  --fh:"Anton",Impact,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--fl:"IBM Plex Mono",ui-monospace,monospace;--fn:"Anton",Impact,sans-serif;--fc:"IBM Plex Mono",ui-monospace,monospace;
@@ -73,19 +73,23 @@ header .wrap{display:flex;gap:10px;align-items:center;justify-content:space-betw
 .brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--fh);text-transform:var(--tt);white-space:nowrap}
 [data-theme=dark] .brand{text-transform:uppercase;font-weight:400;font-size:21px}
 [data-theme=rebellion] .brand{font-size:21px;font-weight:800}
-.mark{display:grid;place-items:center;width:32px;height:32px;flex:none;background:var(--ink);color:var(--ground);border-radius:7px;font:700 12px/1 var(--fb);letter-spacing:.02em}
+.mark{display:grid;place-items:center;width:32px;height:32px;flex:none;background:var(--ink);color:var(--ground);border-radius:0;font:700 12px/1 var(--fb);letter-spacing:.02em}
 [data-theme=dark] .mark{background:#CDFF04;color:#0B0B0A;font:400 15px/1 var(--fh)}
-[data-theme=rebellion] .mark{background:var(--spot);color:#fff;font:400 13px/1 "Permanent Marker",cursive;border-radius:0;transform:rotate(-6deg);box-shadow:3px 3px 0 #0A0A0A}
-header nav{display:flex;gap:8px;flex:none}
-header nav button{padding:0 14px;font-size:15px}
-[data-theme=dark] header nav button,[data-theme=rebellion] header nav button{font-size:12px;padding:0 14px}
+[data-theme=rebellion] .mark{background:var(--spot);color:#fff;font:400 13px/1 "Permanent Marker",cursive;transform:rotate(-6deg);box-shadow:3px 3px 0 #0A0A0A}
+header nav{display:flex;gap:6px;flex:none}
+header nav button{padding:0 12px;font-size:15px}
+.newtop{width:44px;padding:0!important;display:grid;place-items:center;background:var(--acc);color:var(--on-acc)}
+.newtop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+[data-theme] header .newtop{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+@media(min-width:1000px){.newtop{display:none}}
+[data-theme=dark] header nav button,[data-theme=rebellion] header nav button{font-size:12px;padding:0 12px}
 </style>
-<header><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true">AD</span><span>Appeal Desk</span></span><nav><button id="bSync" type="button">Sync</button><button id="bData" type="button">Backup</button></nav></div></header>
+<header><div class="wrap"><span class="brand"><span class="mark" aria-hidden="true">AD</span><span>Appeal Desk</span></span><nav><button id="bNewTop" class="newtop" type="button" aria-label="New case" title="New case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="bSync" type="button">Sync</button><button id="bData" type="button">Backup</button></nav></div></header>
 
 <style>
 main{padding-block:4px 40px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
-@media(min-width:1000px){.grid{grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-areas:"side view";gap:40px}#view{grid-area:view}.cases{grid-area:side;align-self:start;position:sticky;top:16px}}
+@media(min-width:1000px){#view{max-width:720px}.rung .rrow{justify-content:flex-start;gap:2px 18px}.rung .rrow .why{margin-left:0}.grid{grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-areas:"side view";gap:40px}#view{grid-area:view}.cases{grid-area:side;align-self:start;position:sticky;top:16px}}
 .cases .ch{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .cases h2{font-size:22px;text-transform:var(--tt)}
 [data-theme=dark] .cases h2{text-transform:uppercase;font-weight:400}
@@ -196,7 +200,7 @@ fieldset input{width:22px;min-height:22px;margin:0;flex:none;accent-color:var(--
 .stop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px}
 .stop p{margin:0;display:flex;align-items:baseline;gap:5px}
 .stop .big{font:700 28px/.9 var(--fn)}
-[data-theme=dark] .stop .big{font-weight:400;color:#CDFF04;font-size:32px}
+[data-theme=dark] .stop .big{font-weight:400;font-size:32px}
 [data-theme=rebellion] .stop .big{font-weight:800;font-size:32px}
 .stop .next{margin-left:auto;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
 .stop .next strong{font:700 15px/1.15 var(--fh);color:var(--next);background:var(--next-bg)}
@@ -223,7 +227,8 @@ ol.ladder::before{content:"";position:absolute;left:14px;top:18px;bottom:60px;wi
 [data-theme=rebellion] .cur .mk{background:var(--spot);color:#fff;box-shadow:2px 2px 0 #0A0A0A;border-color:#0A0A0A}
 .done .mk{background:var(--ink);color:var(--ground)}
 .lock .mk{border-style:dashed;background:var(--ground);color:var(--ink)}
-[data-theme=dark] .lock .mk{border:2px solid #4E4E49;color:var(--mute)}
+.skip .mk,[data-theme=dark] .skip .mk{border-style:solid;background:var(--ground)}
+[data-theme=dark] .lock .mk{border:2px solid #686862;color:var(--mute)}
 .rc{border:var(--bd);border-radius:var(--r);background:var(--surf);box-shadow:var(--sh);padding:15px 14px 13px;transform:rotate(var(--tilt))}
 .rung:nth-child(even) .rc{transform:rotate(calc(var(--tilt) * -1))}
 .na .rc,.den .rc{background:var(--na)}
@@ -263,7 +268,7 @@ ol.ladder::before{content:"";position:absolute;left:14px;top:18px;bottom:60px;wi
 [data-theme=dark] .go{background:#CDFF04;color:#0B0B0A;border-color:#CDFF04;font:600 12px/1 var(--fl);letter-spacing:.18em;text-transform:uppercase}
 [data-theme=rebellion] .go{background:#0A0A0A;color:#F4F0E6;font:800 19px/1 var(--fh);letter-spacing:.04em;text-transform:uppercase}
 .more{margin-top:12px;padding-top:12px;border-top:var(--bd-dim);font-size:14px}
-[data-theme=dark] .more{border-top:1.5px solid #4E4E49}
+[data-theme=dark] .more{border-top:1.5px solid #686862}
 .more[hidden]{display:none}
 .more p{margin:0 0 10px}
 .more .note{overflow-wrap:anywhere}
@@ -536,6 +541,7 @@ const IC={
 const MK={
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
  tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M7 12h10"/></svg>',
  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="11" width="13" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>'
 };
 const TT={app:'Appeal in the app',form:'Second help-centre request',go:'Grievance Officer complaint',gac:'Grievance Appellate Committee',ob:'Meta Oversight Board',ace:'Appeals Centre Europe',law:'Lawyer\'s notice or court'};
@@ -596,9 +602,9 @@ function renderView(){
   const due=x.s==='submitted'&&S[k].w&&days(x.d)>=S[k].w;
   const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='na'?'<span class="chip">Not offered</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
   const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">I sent it today</button><button type="button" data-a="na" data-k="${k}">Not offered on my account</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
-  const mk=r==='cur'?String(n+1):r==='done'?MK.tick:r==='na'||r==='den'?MK.x:MK.lock;
+  const mk=r==='cur'?String(n+1):r==='done'?MK.tick:r==='na'||r==='den'?MK.x:r==='skip'?MK.dash:MK.lock;
   const go=isCur?`<button type="button" class="go" data-go="${k}">${x.s==='submitted'?'Record their answer':'Start this step'} <span aria-hidden="true">→</span></button>`:'';
-  return `<li class="rung ${r==='skip'?'lock':r}"><span class="mk" aria-hidden="true">${mk}</span><article class="rc" aria-label="Step ${n+1}: ${esc(TT[k])}">
+  return `<li class="rung ${r==='skip'?'lock skip':r}"><span class="mk" aria-hidden="true">${mk}</span><article class="rc" aria-label="Step ${n+1}: ${esc(TT[k])}">
   <div class="rh"><span class="num" aria-hidden="true">${pad2(n+1)}</span><div><div class="tl"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><h3>${esc(TT[k])}</h3></div><p class="sm">${esc(summary(c,k))}</p>
   <div class="rrow"><span class="chip">${chipT[r]}</span><button type="button" class="why" aria-expanded="${open}" aria-controls="M-${k}" data-why="${k}">Why and how</button></div>${go}</div></div>
   <div class="more" id="M-${k}"${open?'':' hidden'}><h4 class="lbl" style="margin:0 0 8px">${esc(S[k].t)}</h4>${status?`<p>${status}</p>`:''}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></div></article></li>`}).join('')}</ol>
@@ -639,6 +645,7 @@ function render(){if(bad){panel('Stored data is damaged: '+bad+'.',raw);return}t
 
 $('cPlat').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('bNew').onclick=()=>openCase();
+$('bNewTop').onclick=()=>openCase();
 $('bCancel').onclick=()=>$('dlg').close();
 $('fCase').onsubmit=e=>{e.preventDefault();const f=e.target,id=f.dataset.id;
  const o={plat:$('cPlat').value,region:$('cRegion').value,handle:$('cHandle').value.trim(),email:$('cEmail').value.trim(),action:$('cAction').value,date:$('cDate').value,reason:$('cReason').value.trim(),facts:$('cFacts').value.trim(),evid:$('cEvid').value.trim(),inn:f.querySelector('input[name=inn]:checked').value};
