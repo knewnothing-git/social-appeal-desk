@@ -1,5 +1,7 @@
 // Bump V in the same commit as any change to a cached file, and keep it equal to BUILD in index.html.
-const V = '2';
+const V = '3';
+// Supabase API and auth calls must never be served from cache.
+const SUPA_URL = 'https://tufnkierxcclfdmuazzd.supabase.co';
 const C = 'appeal-desk-v' + V;
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
@@ -9,6 +11,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
+  if (r.url.startsWith(SUPA_URL)) return;
   if (r.mode === 'navigate') {
     // Network first so a new page arrives even without a version bump; cache when offline.
     e.respondWith(fetch(r).then(res => {

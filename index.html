@@ -36,7 +36,7 @@ header nav{display:flex;gap:8px;flex-wrap:wrap}
 header button{border-color:var(--bg);background:transparent;color:var(--bg)}
 header button.pri{background:var(--acc);color:#111110;border-color:var(--acc)}
 </style>
-<header><div class="wrap"><b><i>✓</i>Appeal Desk</b><nav><button id="bNew" class="pri" type="button">New case</button><button id="bData" type="button">Backup</button></nav></div></header>
+<header><div class="wrap"><b><i>✓</i>Appeal Desk</b><nav><button id="bNew" class="pri" type="button">New case</button><button id="bData" type="button">Backup</button><button id="bSync" type="button">Sync</button></nav></div></header>
 
 <style>
 main{padding-block:20px 48px}
@@ -91,11 +91,19 @@ fieldset input{width:22px;min-height:22px;margin-top:2px;flex:none}
 
 <dialog id="dData"><div class="pad">
 <h2 style="font-size:24px">Backup</h2>
-<p class="note">Cases are kept in this browser only. Copy the backup and keep it somewhere safe; paste it back here to restore.</p>
+<p class="note">Cases are kept in this browser, and synced to your account when you are signed in. Copy the backup and keep it somewhere safe; paste it back here to restore.</p>
 <textarea id="dataTxt" rows="8"></textarea>
 <div class="acts"><button class="pri" type="button" id="bCopyData">Copy backup</button><button type="button" id="bImport">Restore from text</button><button type="button" id="bCloseData">Close</button></div>
 <p class="note" id="dataMsg"></p>
 <p class="note">Appeal Desk build <span id="build"></span></p>
+</div></dialog>
+
+<dialog id="dSync"><div class="pad">
+<h2 style="font-size:24px">Sync</h2>
+<p id="syncLine" role="status"></p>
+<div id="syncBody"></div>
+<p class="note" id="syncMsg" role="status"></p>
+<div class="acts"><button type="button" id="bCloseSync">Close</button></div>
 </div></dialog>
 
 <style>
@@ -130,7 +138,10 @@ pre.letter{white-space:pre-wrap;background:var(--con);padding:14px;border-radius
 
 <script>
 {
-const K='appealdesk.v1',BUILD='2';
+const K='appealdesk.v1',BUILD='3';
+// Supabase project for optional sync. The publishable key is meant to be public: row-level security in the database is what protects the data.
+// Legacy anon key, if the publishable key format is ever rejected: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1Zm5raWVyeGNjbGZkbXVhenpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDg1MzAsImV4cCI6MjExMzMyNDUzMH0.EcY8K-ucPd066dte2nMjc_G3ZXHTGH3MM5F8bJBS2Qs
+const SUPA_URL='https://tufnkierxcclfdmuazzd.supabase.co',SUPA_KEY='sb_publishable_s7kzcc-0vg3awwGuxOV4Lg_jdYlBbhh',CASES='cases',SJS='2.120.1';
 const P={
  ig:{n:'Instagram',meta:1,ace:1,app:'Read the disabled screen for this account before anything else. If it says "You cannot request another review of this decision", Instagram has already used its one review and this route is not offered: mark it Not offered on my account and move on. If the notice still offers Disagree with decision or Request review, use it and finish any selfie or ID check.',url:'https://help.instagram.com/',form:'The Instagram Help Centre account-disabled form is retired as of Dec 2026. Do not send it. If you are in India, use the Grievance Officer route. Outside India there is no help-centre form left for a disabled account, so go to the legal route.',go:'https://help.meta.com/requests/1371776380779082/'},
  fb:{n:'Facebook',meta:1,ace:1,app:'Read the notice on the disabled profile before anything else. If it says you cannot request another review, the one review is used and this route is not offered: mark it Not offered on my account. If it still offers Request review, use it and finish any ID check. (Facebook\'s disabled screen wording: not verified.)',url:'https://www.facebook.com/help/',form:'The Facebook disabled-account help form: not verified as working (Dec 2026), and treated as retired like Instagram\'s. Do not rely on it. In India use the Grievance Officer route; elsewhere go to the legal route.',go:'https://help.meta.com/requests/1371776380779082/'},
@@ -159,7 +170,7 @@ const days=a=>{if(!a)return 0;const [y,m,d]=String(a).split('-').map(Number),n=M
 const fmt=a=>{if(!a)return'';const [y,m,d]=a.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
 
 let db={cases:[]},sel=null,saved=true,bad=null;
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch(e){saved=false}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch(e){saved=false}schedulePush()};
 const ST=['submitted','denied','won','na'];
 const okDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&(()=>{const [y,m,x]=d.split('-').map(Number),t=new Date(y,m-1,x);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===x})();
 function validCase(c){
@@ -183,6 +194,132 @@ const normalizeCase=c=>{for(const k of['email','reason','evid'])if(typeof c[k]!=
 const checkAll=d=>{if(!d||!Array.isArray(d.cases))return'no "cases" list';for(let i=0;i<d.cases.length;i++){const e=validCase(d.cases[i]);if(e)return'Case '+(i+1)+': '+e}return''};
 let raw=null;try{raw=localStorage.getItem(K)}catch(e){saved=false}
 if(raw){try{const d=JSON.parse(raw),e=checkAll(d);if(e)bad=e;else db=d}catch(e){bad='stored data is not valid JSON'}}
+
+// ---- Optional sync (Supabase). Local storage stays the source of truth; sync only copies it. ----
+// Accepted v1 limitation: one row per user, last write wins. If two devices edit at the same moment,
+// the later push wins and the other device's change is lost.
+let sb=null,sess=null,syncSt={k:'out',why:''},pushT=null,syncing=null,again=false,justDeleted=false;
+const KS='appealdesk.sync',SB_TOKEN='sb-tufnkierxcclfdmuazzd-auth-token';
+function getMeta(){try{return JSON.parse(localStorage.getItem(KS)||'{}')||{}}catch(_){return{}}}
+function setMeta(m){try{localStorage.setItem(KS,JSON.stringify(m))}catch(_){}}
+function saveLocal(){try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch(e){saved=false}}
+// Case timestamp for merging: u if set, else newest history date, else the action date, at 00:00 local.
+function caseTime(c){
+ if(typeof c.u==='string'&&!isNaN(Date.parse(c.u)))return Date.parse(c.u);
+ const ds=(c.log||[]).map(l=>l&&l.d).filter(okDate).sort();const d=ds.length?ds[ds.length-1]:c.date;
+ if(!okDate(d))return 0;const [y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).getTime();
+}
+// Merge by case id: the newer copy wins; ids on one side only are kept, except a local-only case already
+// known to the server at the last sync (deleted on another device) and a remote-only case deleted here.
+function merge(local,remote,since,del){
+ const R=new Map(remote.map(c=>[c.id,c])),L=new Set(local.map(c=>c.id)),out=[];
+ const s=since?Date.parse(since):0;
+ for(const c of remote)if(!L.has(c.id)&&!(del&&del[c.id]))out.push(c);
+ for(const c of local){const r=R.get(c.id);
+  if(r)out.push(caseTime(r)>caseTime(c)?r:c);
+  else if(!(s&&caseTime(c)<=s))out.push(c)}
+ return out;
+}
+const sameCases=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function why(e){
+ if(!navigator.onLine)return'offline';
+ const m=String(e&&(e.message||e.code)||e||'');
+ if(e&&(e.status===401||e.code==='PGRST301')||/jwt|expired|session/i.test(m))return'session expired, sign in again';
+ if(/fetch|network|load/i.test(m))return'cannot reach the server';
+ return'server error';
+}
+function setSync(k,w){syncSt={k,why:w||''};paintSync()}
+async function client(){
+ if(sb)return sb;
+ let m;try{m=await import('https://esm.sh/@supabase/supabase-js@'+SJS)}catch(_){m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@'+SJS+'/+esm')}
+ sb=m.createClient(SUPA_URL,SUPA_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){sess=null;setSync('out')}else if(s)sess=s});
+ return sb;
+}
+// Debounced push after any local change. A function declaration, so save() can call it from anywhere.
+function schedulePush(){
+ const m=getMeta();if(!m.dirty){m.dirty=1;setMeta(m)}
+ if(!sess)return;
+ clearTimeout(pushT);pushT=setTimeout(()=>{syncNow()},800);
+}
+async function pull(c,uid){
+ const {data,error}=await c.from(CASES).select('data,updated_at').eq('user_id',uid).single();
+ if(error){if(error.code==='PGRST116')return{cases:[],at:null};throw error}
+ const d=data&&data.data,cs=d&&Array.isArray(d.cases)?d.cases:[];
+ const e=checkAll({cases:cs});if(e)throw new Error('server copy failed checks ('+e+')');
+ cs.forEach(normalizeCase);return{cases:cs,at:data.updated_at};
+}
+async function push(c,uid){
+ const at=new Date().toISOString();
+ const {error}=await c.from(CASES).upsert({user_id:uid,data:{cases:db.cases},updated_at:at},{onConflict:'user_id'});
+ if(error)throw error;return at;
+}
+function adopt(cases){
+ const e=checkAll({cases});if(e)throw new Error('merged copy failed checks ('+e+')');
+ db={cases};saveLocal();if(sel&&!cases.some(c=>c.id===sel))sel=null;render();
+}
+// One sync pass: pull, merge if the server changed since this device last read or wrote it, then push.
+async function syncOnce(){
+ if(!sess)return;
+ const c=await client(),uid=sess.user.id,m=getMeta();
+ const first=m.uid!==uid;
+ const r=await pull(c,uid);
+ if(!first&&!r.at&&m.remoteAt){ // the server copy was deleted from another device: do not re-upload it
+  await c.auth.signOut();sess=null;Object.assign(m,{remoteAt:null,uid:null});setMeta(m);
+  setSync('out','Your synced copy was deleted from another device, so this device was signed out. Cases here are untouched.');return;
+ }
+ let cases=db.cases,changed=false;
+ if(first){if(r.cases.length){cases=merge(db.cases,r.cases,null,null);changed=true}}
+ else if(r.at!==m.remoteAt){cases=m.dirty?merge(db.cases,r.cases,m.remoteAt,m.del):r.cases;changed=true}
+ if(changed&&!sameCases(cases,db.cases))adopt(cases);
+ let at=r.at;
+ if(m.dirty||!sameCases(db.cases,r.cases))at=await push(c,uid); // first sign-in with both sides empty pushes nothing
+ setMeta({uid,remoteAt:at,lastSync:new Date().toISOString(),dirty:0,del:{}});
+ setSync('ok');
+}
+// Never throws and never blocks the UI; errors become the "not synced" state.
+function syncNow(){
+ if(!sess)return Promise.resolve();
+ if(syncing){again=true;return syncing}
+ setSync('busy');
+ syncing=(async()=>{do{again=false;try{await syncOnce()}catch(e){setSync('err',why(e))}}while(again&&sess)})().finally(()=>{syncing=null});
+ return syncing;
+}
+function ago(iso){const s=Math.round((Date.now()-Date.parse(iso))/1000);if(!(s>=0))return'';if(s<60)return'just now';const m=Math.round(s/60);if(m<60)return m+(m===1?' minute':' minutes')+' ago';const h=Math.round(m/60);if(h<48)return h+(h===1?' hour':' hours')+' ago';return Math.round(h/24)+' days ago'}
+function paintSync(){
+ const box=$('syncBody');if(!box)return;
+ const m=getMeta(),u=sess&&sess.user,prov=u&&u.app_metadata&&u.app_metadata.provider,pn={google:'Google',github:'GitHub'}[prov]||prov||'';
+ const line=sess?(syncSt.k==='busy'?'Syncing…':syncSt.k==='err'?`Not synced: ${syncSt.why}. Your cases are safe in this browser.`:syncSt.k==='ok'||m.lastSync?`Synced. Last synced ${ago(m.lastSync)}.`:'Syncing…'):(syncSt.why||'Signed out: cases stay in this browser.');
+ $('syncLine').textContent=line;
+ $('bSync').textContent=sess&&syncSt.k==='err'?'Sync: not synced':'Sync';
+ if(sess){
+  box.innerHTML=`<p>Signed in as <b>${esc(u.email||'(no email)')}</b>${pn?' with '+esc(pn):''}.</p><div class="acts"><button type="button" class="pri" id="bSyncNow">Sync now</button><button type="button" id="bOut">Sign out</button><button type="button" id="bDelRemote">Delete my data</button></div>`;
+  $('bSyncNow').onclick=()=>{$('syncMsg').textContent='';syncNow()};
+  $('bOut').onclick=async()=>{try{await (await client()).auth.signOut()}catch(_){}sess=null;setSync('out');$('syncMsg').textContent='Signed out. Your cases are still in this browser.'};
+  $('bDelRemote').onclick=async e=>{
+   if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to delete your synced copy';return}
+   e.target.disabled=true;
+   try{const c=await client(),uid=sess.user.id,{error}=await c.from(CASES).delete().eq('user_id',uid);if(error)throw error;
+    clearTimeout(pushT);await c.auth.signOut();sess=null;setMeta({});justDeleted=true;setSync('out');
+    $('syncMsg').textContent='Deleted from the server. You were signed out so nothing is uploaded again.'}
+   catch(err){e.target.disabled=false;$('syncMsg').textContent='Could not delete: '+why(err)+'. Nothing was deleted.'}
+  };
+ }else{
+  box.innerHTML=`<div class="acts"><button type="button" class="pri" id="bGoogle">Continue with Google</button><button type="button" id="bGitHub">Continue with GitHub</button></div><p class="note">Cases stay in this browser. Sign in to use them on your other devices.</p>${justDeleted?'<div class="acts"><button type="button" id="bClearLocal">Also clear the cases in this browser</button></div>':''}`;
+  const go=p=>async()=>{$('syncMsg').textContent='Opening sign-in…';try{const {error}=await (await client()).auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+'/'}});if(error)throw error}catch(e){$('syncMsg').textContent='Could not start sign-in: '+why(e)+'.'}};
+  $('bGoogle').onclick=go('google');$('bGitHub').onclick=go('github');
+  if(justDeleted)$('bClearLocal').onclick=e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to erase all cases in this browser';return}try{localStorage.removeItem(K)}catch(_){}db={cases:[]};sel=null;justDeleted=false;render();paintSync();$('syncMsg').textContent='Cases in this browser were cleared.'};
+ }
+}
+async function bootSync(){
+ const inUrl=/[?&](code|error)=|#.*access_token=/.test(location.search+location.hash);
+ let stored=false;try{stored=!!localStorage.getItem(SB_TOKEN)}catch(_){}
+ if(!inUrl&&!stored){setSync('out');return}
+ try{const c=await client(),{data}=await c.auth.getSession();
+  if(inUrl){const err=new URLSearchParams(location.search).get('error_description');history.replaceState(null,'',location.pathname);if(err&&!data.session){setSync('out','Sign-in did not complete: '+err);return}}
+  if(data.session){sess=data.session;syncNow()}else setSync('out')}
+ catch(e){if(inUrl)try{history.replaceState(null,'',location.pathname)}catch(_){}setSync(stored?'err':'out',stored?why(e):'');if(stored)sess=null}
+}
 
 function ladder(c){
  if(c.inn==='violated')return['app'];
@@ -225,7 +362,7 @@ function state(c){
  const cur=L.find(k=>st[k]?.s!=='denied'&&st[k]?.s!=='na');return cur?{cur,L}:{done:1,cur:L[L.length-1],L};
 }
 function renderList(){
- $('storeNote').textContent=saved?'Saved in this browser. Use Backup to keep a copy.':'This browser is not saving. Use Backup before you close the page.';
+ $('storeNote').textContent=saved?'Kept in this browser, and synced to your account when you are signed in. Use Backup to keep a copy.':'This browser is not saving. Use Backup before you close the page.';
  if(!db.cases.length){$('list').innerHTML='<p class="note">No cases yet.</p>';return}
  $('list').innerHTML=db.cases.map(c=>{const s=state(c),st=c.steps?.[s.cur];
   const due=!s.won&&!s.done&&st?.s==='submitted'&&S[s.cur].w&&days(st.d)>=S[s.cur].w;
@@ -244,7 +381,7 @@ function renderView(){
   return `<li class="step${x.s==='won'?' won':x.s==='denied'?' den':x.s==='na'?' na':isCur?' cur':lock?' lock':''}"><h3>${esc(S[k].t)}</h3>${status}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></li>`}).join('')}</ol>
  ${(c.log||[]).length?`<h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone',na:'not offered'}[l.s])}</li>`).join('')}</ul>`:''}`;
  $('bEdit').onclick=()=>openCase(c);
- $('bDel').onclick=e=>{if(e.target.dataset.sure){db.cases=db.cases.filter(x=>x.id!==c.id);sel=null;save();render()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}};
+ $('bDel').onclick=e=>{if(e.target.dataset.sure){const m=getMeta();m.del=m.del||{};m.del[c.id]=new Date().toISOString();setMeta(m);db.cases=db.cases.filter(x=>x.id!==c.id);sel=null;save();render()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}};
  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>stepAct(c,b.dataset.k,b.dataset.a));
 }
 function stepAct(c,k,a){
@@ -254,7 +391,7 @@ function stepAct(c,k,a){
  else if(a==='na')c.steps[k]={s:'na',e:today()};
  else if(a==='submitted')c.steps[k]={s:'submitted',d:today()};
  else c.steps[k]={...c.steps[k],s:a,e:today()};
- c.log.push({k,s:a,d:today()});save();render();
+ c.log.push({k,s:a,d:today()});c.u=new Date().toISOString();save();render();
 }
 function openCase(c){
  const f=$('fCase');f.reset();f.dataset.id=c?.id||'';$('dlgT').textContent=c?'Edit case':'New case';
@@ -276,6 +413,7 @@ $('bNew').onclick=()=>openCase();
 $('bCancel').onclick=()=>$('dlg').close();
 $('fCase').onsubmit=e=>{e.preventDefault();const f=e.target,id=f.dataset.id;
  const o={plat:$('cPlat').value,region:$('cRegion').value,handle:$('cHandle').value.trim(),email:$('cEmail').value.trim(),action:$('cAction').value,date:$('cDate').value,reason:$('cReason').value.trim(),facts:$('cFacts').value.trim(),evid:$('cEvid').value.trim(),inn:f.querySelector('input[name=inn]:checked').value};
+ o.u=new Date().toISOString();
  if(id){const c=db.cases.find(x=>x.id===id);Object.assign(c,o)}else{const c={id:'c'+Date.now(),steps:{},log:[],...o};db.cases.unshift(c);sel=c.id}
  save();$('dlg').close();render()};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){sel=b.dataset.id;render();$('view').scrollIntoView({block:'start'})}};
@@ -286,7 +424,13 @@ $('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$(
 $('build').textContent=BUILD;
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
 $('bUpd').onclick=()=>location.reload();
+$('bSync').onclick=()=>{$('syncMsg').textContent='';paintSync();$('dSync').showModal()};
+$('bCloseSync').onclick=()=>$('dSync').close();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sess)syncNow()});
+addEventListener('online',()=>{if(sess)syncNow()});
 render();
+paintSync();
+bootSync();
 }
 </script>
 </body>
