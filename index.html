@@ -281,7 +281,7 @@ $('bCloseData').onclick=()=>$('dData').close();
 $('bCopyData').onclick=async()=>{try{await navigator.clipboard.writeText($('dataTxt').value);$('dataMsg').textContent='Copied.'}catch(_){$('dataTxt').select();$('dataMsg').textContent='Text selected: copy it with your keyboard or long-press.'}};
 $('bImport').onclick=()=>{let d;try{d=JSON.parse($('dataTxt').value)}catch(_){$('dataMsg').textContent='That text is not valid JSON. Nothing was saved.';return}const err=checkAll(d);if(err){$('dataMsg').textContent=err+'. Nothing was saved.';return}try{db=d;bad=null;sel=null;save();render();$('dataMsg').textContent='Restored '+d.cases.length+' case(s).'}catch(_){$('dataMsg').textContent='That text is not a valid Appeal Desk backup.'}};
 $('build').textContent=BUILD;
-try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(_){}
 $('bUpd').onclick=()=>location.reload();
 render();
 }
