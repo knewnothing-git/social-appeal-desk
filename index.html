@@ -111,6 +111,7 @@ ol.ladder>li:last-child::after{display:none}
 ol.ladder>li.cur::before{background:var(--acc);border-color:var(--acc);color:#111110}
 ol.ladder>li.won::before{background:var(--ok);border-color:var(--ok);color:var(--bg);content:"✓"}
 ol.ladder>li.den::before{border-color:var(--bad);color:var(--bad)}
+ol.ladder>li.na::before{border-color:var(--line);color:var(--mute);content:"×"}
 ol.ladder>li.lock{opacity:.5}
 .step h3{font-size:19px;margin-bottom:4px}
 .step p{margin:4px 0}
@@ -192,7 +193,7 @@ const act=c=>({account:'disabled',content:'subject to a content removal',restric
 function state(c){
  const L=ladder(c),st=c.steps||{};
  if(L.some(k=>st[k]?.s==='won'))return{won:1,L};
- const cur=L.find(k=>st[k]?.s!=='denied');return cur?{cur,L}:{done:1,cur:L[L.length-1],L};
+ const cur=L.find(k=>st[k]?.s!=='denied'&&st[k]?.s!=='na');return cur?{cur,L}:{done:1,cur:L[L.length-1],L};
 }
 function renderList(){
  $('storeNote').textContent=saved?'Saved in this browser. Use Backup to keep a copy.':'This browser is not saving. Use Backup before you close the page.';
@@ -205,14 +206,14 @@ function renderView(){
  const c=db.cases.find(x=>x.id===sel);
  if(!c){$('view').innerHTML=`<div class="hero"><h1>Fight a wrong ban, step by step</h1><p>Log a suspension or takedown. Appeal Desk lays out every official route for your platform and country, writes the letter for each step, and tells you when to follow up and when to move to the next level. It keeps going until a decision goes your way, as long as you did not break the rule.</p><button class="pri" type="button" id="bNew2">Start a case</button></div><div class="empty"><b>Routes it covers:</b> in-app appeals, help-centre forms, India's Grievance Officer and Grievance Appellate Committee, Meta's Oversight Board, Appeals Centre Europe, and when to see a lawyer.</div>`;$('bNew2').onclick=()=>openCase();return}
  const s=state(c),st=c.steps||{};
- const ban=s.won?'<div class="banner won"><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here has been used. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
+ const ban=s.won?'<div class="banner won"><b>Resolved in your favour.</b> Keep your backup and evidence in case it happens again.</div>':c.inn==='violated'?'<div class="banner"><b>Reinstatement mode.</b> You said you broke a rule, so Appeal Desk will not push you to contest it. One honest request is your best route.</div>':s.done?'<div class="banner">Every route here is denied or not offered. Talk to a lawyer about what is left.</div>':s.cur==='law'?'<div class="banner">You have used every official route. Next is legal advice.</div>':'';
  $('view').innerHTML=`<div class="hero"><h1>${esc(P[c.plat].n)} · ${esc(c.handle)}</h1><p>${esc(act(c)[0].toUpperCase()+act(c).slice(1))} on ${esc(fmt(c.date))} (${days(c.date)} days ago). ${c.reason?'Reason given: “'+esc(c.reason)+'”.':''}</p><div class="acts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div></div>${ban}
- <ol class="ladder">${s.L.map(k=>{const i=stepInfo(c,k),x=st[k]||{},isCur=!s.won&&!s.done&&k===s.cur,lock=!s.won&&!s.done&&!isCur&&x.s!=='denied';
+ <ol class="ladder">${s.L.map(k=>{const i=stepInfo(c,k),x=st[k]||{},isCur=!s.won&&!s.done&&k===s.cur,lock=!s.won&&!s.done&&!isCur&&x.s!=='denied'&&x.s!=='na';
   const due=x.s==='submitted'&&S[k].w&&days(x.d)>=S[k].w;
-  const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
-  const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">I sent it today</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
-  return `<li class="step${x.s==='won'?' won':x.s==='denied'?' den':isCur?' cur':lock?' lock':''}"><h3>${esc(S[k].t)}</h3>${status}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></li>`}).join('')}</ol>
- ${(c.log||[]).length?`<h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone'}[l.s])}</li>`).join('')}</ul>`:''}`;
+  const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='na'?'<span class="chip">Not offered</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
+  const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">I sent it today</button><button type="button" data-a="na" data-k="${k}">Not offered on my account</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
+  return `<li class="step${x.s==='won'?' won':x.s==='denied'?' den':x.s==='na'?' na':isCur?' cur':lock?' lock':''}"><h3>${esc(S[k].t)}</h3>${status}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></li>`}).join('')}</ol>
+ ${(c.log||[]).length?`<h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone',na:'not offered'}[l.s])}</li>`).join('')}</ul>`:''}`;
  $('bEdit').onclick=()=>openCase(c);
  $('bDel').onclick=e=>{if(e.target.dataset.sure){db.cases=db.cases.filter(x=>x.id!==c.id);sel=null;save();render()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}};
  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>stepAct(c,b.dataset.k,b.dataset.a));
@@ -221,6 +222,7 @@ function stepAct(c,k,a){
  if(a==='letter'){const box=$('L-'+k),t=letter(c,k);box.innerHTML=`<pre class="letter">${esc(t)}</pre><button type="button" id="cp-${k}">Copy letter</button>`;$('cp-'+k).onclick=async e=>{try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text and copy it'}};return}
  c.steps=c.steps||{};c.log=c.log||[];
  if(a==='reset')delete c.steps[k];
+ else if(a==='na')c.steps[k]={s:'na',e:today()};
  else if(a==='submitted')c.steps[k]={s:'submitted',d:today()};
  else c.steps[k]={...c.steps[k],s:a,e:today()};
  c.log.push({k,s:a,d:today()});save();render();
