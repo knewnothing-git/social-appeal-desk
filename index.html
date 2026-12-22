@@ -360,7 +360,7 @@ pre.letter{white-space:pre-wrap;background:var(--surf);border:var(--bd-dim);bord
 </style>
 <script>
 {
-const K='appealdesk.v1',BUILD='9';
+const K='appealdesk.v1',BUILD='10';
 const MARK=`<svg class="admark" viewBox="-2.35 2.89 46.31 46.31" aria-hidden="true" focusable="false"><g class="hornset"><path class="hr" d="M12.46 15.40C13.96 13.52 15.97 11.30 18.32 9.23C21.03 6.85 24.35 4.70 25.79 4.09C27.60 6.48 29.31 10.43 30.33 13.81C27.67 13.87 24.70 14.08 22.31 14.50C19.25 15.05 16.83 15.44 14.74 16.10C13.89 16.40 13.28 16.73 12.67 17.13Z"/><path class="hs" stroke-width="0.9" d="M25.83 4.34C27.45 6.59 29.22 10.41 30.30 13.76"/></g><g class="fig" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.3" d="M10.75 16.00C11.62 15.73 12.55 15.50 13.80 15.15"/><path fill="none" stroke-width="2.18" d="M7.34 21.12C7.38 23.05 7.00 24.92 7.22 26.82C7.48 29.16 7.00 31.26 8.17 33.26C8.88 34.48 8.81 36.19 9.07 38.17"/><path fill="none" stroke-width="2.20" d="M9.22 25.45C10.04 26.24 11.33 26.56 12.15 25.93C13.18 25.15 13.48 23.21 13.95 21.45C14.40 19.72 15.15 18.29 15.08 16.55"/><path fill="none" stroke-width="2.26" d="M9.14 37.72C8.29 39.03 7.07 40.25 6.71 41.95C6.29 43.84 5.37 45.58 4.71 47.07"/><path fill="none" stroke-width="2.20" d="M9.20 37.74C10.03 39.27 11.55 40.47 12.07 42.08C12.56 43.62 13.36 45.36 14.25 46.71"/><path fill="none" stroke-width="2.2" d="M7.35 25.20C6.15 26.70 5.05 28.40 4.70 30.40C4.42 32.00 4.30 33.30 4.35 34.60"/><circle stroke="none" cx="4.38" cy="35.25" r="1.25"/><path stroke="none" d="M2.20 17.02C2.03 14.25 3.68 11.95 6.12 11.25C8.64 10.54 11.44 11.57 12.68 13.85C13.85 16.01 13.46 18.89 11.58 20.45C9.62 22.08 6.30 22.22 4.17 20.53C2.97 19.58 2.35 18.39 2.20 17.02Z"/><path stroke="none" d="M13.20 15.74C13.16 14.79 13.72 13.82 14.56 13.39C15.18 13.06 16.14 13.31 16.54 13.91C16.96 14.54 16.77 15.49 16.42 16.25C16.09 16.98 15.82 17.86 15.05 18.17C14.33 18.47 13.51 18.07 13.13 17.42C12.82 16.89 12.91 16.27 13.20 15.74Z"/></g><g class="waves" fill="none" stroke-linecap="round" transform="translate(-7.75 3.64)"><path class="w1 hs" stroke-width="1.8" d="M39.6 3.1C41.3 4.8 42.2 7 42 9.4"/><path class="w2 hs" stroke-width="1.8" d="M42.9 1.3C45.4 3.8 46.6 7.2 46.2 10.7"/></g></svg>`;
 // Supabase project for optional sync. The publishable key is meant to be public: row-level security in the database is what protects the data.
 // Legacy anon key, if the publishable key format is ever rejected: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1Zm5raWVyeGNjbGZkbXVhenpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDg1MzAsImV4cCI6MjExMzMyNDUzMH0.EcY8K-ucPd066dte2nMjc_G3ZXHTGH3MM5F8bJBS2Qs
@@ -675,13 +675,15 @@ function renderView(){
  <ol class="ladder">${s.L.map((k,n)=>{const i=stepInfo(c,k),x=st[k]||{},r=rs[n],isCur=r==='cur',key=c.id+':'+k,open=openK.has(key);
   const due=x.s==='submitted'&&S[k].w&&days(x.d)>=S[k].w;
   const status=x.s==='won'?'<span class="chip ok">Won</span>':x.s==='denied'?'<span class="chip bad">Denied '+esc(fmt(x.e))+'</span>':x.s==='na'?'<span class="chip">Not offered</span>':x.s==='submitted'?`<span class="chip">Sent ${esc(fmt(x.d))}</span>${due?'<span class="chip due">No answer after '+S[k].w+' days: follow up</span>':''}`:'';
-  const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">I sent it today</button><button type="button" data-a="na" data-k="${k}">Not offered on my account</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
+  const sd=x.s==='submitted'&&x.d?x.d:today();
+  const sdf=isCur?`<div class="sdate" style="display:flex;align-items:center;gap:8px;margin:12px 0 0"><label class="lbl" for="sd-${k}" style="flex:none">Sent on</label><input id="sd-${k}" type="date" data-sd="${k}" value="${sd}" max="${today()}" style="width:auto;flex:0 0 auto;max-width:190px;min-height:40px;padding:4px 8px"></div>`:'';
+  const btns=isCur?(x.s==='submitted'?`<button type="button" data-a="won" data-k="${k}" class="pri">They ruled for me</button><button type="button" data-a="denied" data-k="${k}">Denied</button><button type="button" data-a="reset" data-k="${k}">Undo</button>`:`${k==='law'?'':`<button type="button" data-a="letter" data-k="${k}" class="pri">Show letter</button>`}<button type="button" data-a="submitted" data-k="${k}">${sd===today()?'I sent it today':'I sent it on '+esc(fmt(sd))}</button><button type="button" data-a="na" data-k="${k}">Not offered on my account</button>`):(x.s?`<button type="button" data-a="reset" data-k="${k}">Undo</button>`:'');
   const mk=r==='cur'?String(n+1):r==='done'?MK.tick:r==='na'||r==='den'?MK.x:r==='skip'?MK.dash:MK.lock;
   const go=isCur?`<button type="button" class="go" data-go="${k}">${x.s==='submitted'?'Record their answer':'Start this step'} <span aria-hidden="true">→</span></button>`:'';
   return `<li class="rung ${r==='skip'?'lock skip':r}"><span class="mk" aria-hidden="true">${mk}</span><article class="rc" aria-label="Step ${n+1}: ${esc(TT[k])}">
   <div class="rh"><span class="num" aria-hidden="true">${pad2(n+1)}</span><div><div class="tl"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><h3>${esc(TT[k])}</h3></div><p class="sm">${esc(summary(c,k))}</p>
   <div class="rrow"><span class="chip">${chipT[r]}</span><button type="button" class="why" aria-expanded="${open}" aria-controls="M-${k}" data-why="${k}">Why and how</button></div>${go}</div></div>
-  <div class="more" id="M-${k}"${open?'':' hidden'}><h4 class="lbl" style="margin:0 0 8px">${esc(S[k].t)}</h4>${status?`<p>${status}</p>`:''}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}<div class="sacts">${btns}</div><div id="L-${k}"></div></div></article></li>`}).join('')}</ol>
+  <div class="more" id="M-${k}"${open?'':' hidden'}><h4 class="lbl" style="margin:0 0 8px">${esc(S[k].t)}</h4>${status?`<p>${status}</p>`:''}<p>${esc(i.d)}</p>${i.u?`<p><a href="${esc(i.u)}" target="_blank" rel="noopener">Open official page</a> <span class="note">(${esc(i.u.replace(/^https?:\/\//,''))})</span></p>`:''}${sdf}<div class="sacts">${btns}</div><div id="L-${k}"></div></div></article></li>`}).join('')}</ol>
  ${(c.log||[]).length?`<section class="hist"><h3>History</h3><ul class="log">${c.log.slice().reverse().map(l=>`<li>${esc(fmt(l.d))}: ${esc(S[l.k].t)}, ${esc({submitted:'sent',denied:'denied',won:'ruled in your favour',reset:'undone',na:'not offered'}[l.s])}</li>`).join('')}</ul></section>`:''}
  <div class="cacts"><button type="button" id="bEdit">Edit case</button><button type="button" id="bDel">Delete case</button></div>
  <footer class="foot"><p id="foot">${esc(footText(c))}</p>${themeCtl()}</footer>`;
@@ -689,19 +691,27 @@ function renderView(){
  $('bEdit').onclick=()=>openCase(c);
  $('bDel').onclick=e=>{if(e.target.dataset.sure){const m=getMeta();m.del=m.del||{};m.del[c.id]=new Date().toISOString();setMeta(m);db.cases=db.cases.filter(x=>x.id!==c.id);sel=null;save();render()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}};
  $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>stepAct(c,b.dataset.k,b.dataset.a));
+ $('view').querySelectorAll('[data-sd]').forEach(i=>{const k=i.dataset.sd,sb=i.closest('.more').querySelector('[data-a="submitted"]');
+  const lab=()=>{if(sb)sb.textContent=!i.value||i.value===today()?'I sent it today':'I sent it on '+fmt(i.value)};
+  i.oninput=lab;
+  i.onchange=()=>{const v=i.value&&i.value<=today()?i.value:today();if(i.value!==v)i.value=v;lab();
+   const x2=c.steps&&c.steps[k];if(!x2||x2.s!=='submitted'||x2.d===v)return;
+   x2.d=v;const l=(c.log||[]).slice().reverse().find(y=>y.k===k&&y.s==='submitted');if(l)l.d=v;
+   c.u=new Date().toISOString();save();render()}});
  $('view').querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{const k=b.dataset.why,key=c.id+':'+k,m=$('M-'+k),o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o);if(o)openK.add(key);else openK.delete(key)});
  $('view').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go,m=$('M-'+k);openK.add(c.id+':'+k);m.hidden=false;$('view').querySelector(`[data-why="${k}"]`).setAttribute('aria-expanded',true);
   if(k!=='law'&&!(c.steps&&c.steps[k]&&c.steps[k].s==='submitted'))stepAct(c,k,'letter');
   m.scrollIntoView({block:'nearest'});const f=m.querySelector('button');if(f)f.focus({preventScroll:true})});
 }
+const sentOn=k=>{const el=document.getElementById('sd-'+k),v=el&&el.value;return v&&v<=today()?v:today()};
 function stepAct(c,k,a){
  if(a==='letter'){const box=$('L-'+k),t=letter(c,k),ref=k==='gac'?`<label class="lbl" for="ref-${k}" style="display:block;margin:12px 0 6px">Grievance Officer complaint number</label><input id="ref-${k}" type="text" value="${esc(c.goref||'')}" placeholder="From the officer's acknowledgement"><p class="note">Leave it blank and the letter prints a placeholder you fill in by hand.</p>`:'';box.innerHTML=ref+`<pre class="letter">${esc(t)}</pre><button type="button" id="cp-${k}">Copy letter</button>`;const ri=$('ref-'+k);if(ri)ri.oninput=()=>{c.goref=ri.value.trim();box.querySelector('pre').textContent=letter(c,k);save()};$('cp-'+k).onclick=async e=>{try{await navigator.clipboard.writeText(box.querySelector('pre').textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text and copy it'}};return}
  c.steps=c.steps||{};c.log=c.log||[];
  if(a==='reset')delete c.steps[k];
  else if(a==='na')c.steps[k]={s:'na',e:today()};
- else if(a==='submitted')c.steps[k]={s:'submitted',d:today()};
+ else if(a==='submitted')c.steps[k]={s:'submitted',d:sentOn(k)};
  else c.steps[k]={...c.steps[k],s:a,e:today()};
- c.log.push({k,s:a,d:today()});c.u=new Date().toISOString();save();render();
+ c.log.push({k,s:a,d:a==='submitted'?c.steps[k].d:today()});c.u=new Date().toISOString();save();render();
 }
 // ---- New case: six tappable cards. Writes exactly the same case fields as the old form. ----
 const PL=['ig','fb','x','yt','tt','rd','li','th','gm','ot'];
